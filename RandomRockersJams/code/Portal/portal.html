@@ -1,0 +1,1677 @@
+<style>
+  .navbar:has(.rr-header-host), header.rr-header-host { background-color: #0b3041 !important; }
+  .rr-brand-logo { display: block; width: 11.5rem !important; height: auto !important; }
+  .rr-brand-text { display: none !important; }
+  .rr-header-host { display: flex; align-items: center; flex-wrap: nowrap; gap: .75rem; }
+  .rr-header-brand { flex: 0 0 auto; }
+  .rr-header-nav { display: flex; flex: 0 0 auto; align-items: center; gap: .5rem; font: 600 1.125rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .rr-header-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: .5rem .75rem; border-radius: .375rem; color: #f4f9fc; font: inherit !important; text-decoration: none; white-space: nowrap; }
+  .navbar:has(.rr-header-host) .rr-header-nav a, .navbar:has(.rr-header-host) .menu-bar > .navbar-nav > li > a { color: #ffe2c6 !important; }
+  .navbar:has(.rr-header-host) .rr-header-nav a:hover, .navbar:has(.rr-header-host) .rr-header-nav a:focus-visible,
+  .navbar:has(.rr-header-host) .menu-bar > .navbar-nav > li > a:hover, .navbar:has(.rr-header-host) .menu-bar > .navbar-nav > li > a:focus-visible { background: #16536a; color: #fff !important; }
+  .rr-header-nav a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .xrm-editable-toolbar, .yui-panel-container:has(> .xrm-editable-toolbar) { display: none !important; }
+  @media (min-width: 1200px) {
+    .navbar:has(.rr-header-host) .custom-container { display: flex; align-items: center; flex-wrap: nowrap; }
+  }
+  @media (max-width: 600px) {
+    .rr-brand-logo { width: min(9rem, 34vw) !important; }
+    .rr-header-host { gap: .25rem; }
+    .rr-header-nav { gap: .25rem; font-size: 1rem; }
+    .rr-header-nav a { padding: .5rem; }
+  }
+  body:has(.jam-app) { background: #f0f2f5; }
+  .jam-app {
+    --jam-accent: #0866d9;
+    --jam-border: #e4e6eb;
+    box-sizing: border-box;
+    width: min(100%, 90rem);
+    margin: 0 auto;
+    padding: clamp(.75rem, 2vw, 1rem);
+    color: #050505;
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .jam-app *, .jam-app *::before, .jam-app *::after { box-sizing: border-box; }
+  .jam-app h1, .jam-app h2, .jam-app h3 { line-height: 1.2; margin: 0 0 .75rem; font-weight: 700; }
+  .jam-app h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+  .jam-app h2 { font-size: 1.25rem; }
+  .jam-app h3 { font-size: 1.0625rem; }
+  .jam-app .page-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-bottom: .75rem; }
+  .jam-app .page-heading h1 { margin: 0; }
+  .jam-app .page-status { min-width: 0; color: #65676b; font-size: .8125rem; overflow-wrap: anywhere; }
+  .jam-app .page-status-error { color: #7a1717; }
+  .jam-app section { margin: 1rem 0; padding: 1rem; border: 1px solid var(--jam-border); border-radius: .5rem; background: #fff; box-shadow: 0 1px 2px #0000001a; }
+  .jam-app button, .jam-app input, .jam-app select { min-height: 2.75rem; margin: .2rem; padding: .55rem .75rem; max-width: 100%; border: 1px solid #ccd0d5; border-radius: .375rem; font: inherit; }
+  .jam-app button { cursor: pointer; background: #e4e6eb; border-color: #e4e6eb; color: #050505; font-weight: 600; }
+  .jam-app button:not(:disabled):hover { background: #d8dadf; }
+  .jam-app button:disabled { cursor: not-allowed; opacity: .55; }
+  .jam-app button:focus-visible, .jam-app input:focus-visible, .jam-app select:focus-visible, .jam-app a:focus-visible { outline: 3px solid #0866d9; outline-offset: 2px; }
+  .jam-app input, .jam-app select { min-width: 0; background: #fff; color: inherit; }
+  .jam-app a { color: var(--jam-accent); }
+  .jam-app p { margin: .5rem 0; }
+  .jam-app .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-width: 0; }
+  .jam-app .row > input, .jam-app .row > select { flex: 1 1 10rem; }
+  .jam-app .row > .song-parts { flex: 1 1 100%; }
+  .jam-app .song-parts input { display: block; width: 100%; margin: .2rem 0; }
+  .jam-app .role-slot { display: inline-flex; flex-direction: column; }
+  .jam-app .role-volunteers { display: block; }
+  .jam-app .library-scroll { overflow-x: auto; }
+  .jam-app .library-table { width: 100%; min-width: 56rem; border-collapse: collapse; }
+  .jam-app .library-table th, .jam-app .library-table td { padding: .6rem .5rem; border-bottom: 1px solid var(--jam-border); text-align: left; vertical-align: middle; }
+  .jam-app .library-table thead th { background: #f0f2f5; color: #65676b; font-size: .8125rem; }
+  .jam-app .library-table th button.sort-header { min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+  .jam-app .library-table th button.sort-header:not(:disabled):hover { background: transparent; color: var(--jam-accent); }
+  .jam-app .library-table th[aria-sort="ascending"] .sort-header::after { content: " ▲"; }
+  .jam-app .library-table th[aria-sort="descending"] .sort-header::after { content: " ▼"; }
+  .jam-app .library-table tr.song-completed > th, .jam-app .library-table tr.song-completed > td { background: #e4e6eb; color: #4a4c50; }
+  .jam-app .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .jam-app .library-table input[type="checkbox"] { width: 1.15rem; height: 1.15rem; min-height: 0; padding: 0; }
+  .jam-app .extra-part { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
+  .jam-app .edit-details { color: var(--jam-accent); white-space: nowrap; }
+  .jam-app .song-dialog { width: min(94vw, 36rem); max-height: 90vh; overflow-y: auto; border: 1px solid var(--jam-border); border-radius: .5rem; padding: 1rem; color: #050505; background: #fff; box-shadow: 0 8px 32px #0003; font: inherit; }
+  .jam-app .song-dialog::backdrop { background: #0006; }
+  .jam-app .song-dialog label { display: block; margin-top: .6rem; font-weight: 600; }
+  .jam-app .song-dialog label input, .jam-app .song-dialog label select { display: block; width: 100%; margin: .2rem 0; }
+  .jam-app .song-dialog select.song-list { height: 14rem; max-height: 35vh; overflow-y: auto; }
+  .jam-app .song-dialog .dialog-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+  .jam-app .song-dialog textarea { display: block; width: 100%; min-height: 5rem; padding: .5rem; font: inherit; }
+  .jam-app .song-dialog .play-player { display: flex; align-items: center; gap: .35rem; margin: .15rem 0; font-weight: normal; }
+  .jam-app .song-dialog .play-player input { width: auto; min-height: 0; }
+  .jam-app .play-record + .play-record { border-top: 1px solid var(--jam-border); margin-top: .75rem; padding-top: .5rem; }
+  .jam-app .chat-window select, .jam-app .chat-window textarea { display: block; width: 100%; margin: .25rem 0; }
+  .jam-app .chat-window textarea { min-height: 4rem; padding: .65rem .75rem; border: 1px solid #ccd0d5; border-radius: .5rem; font: inherit; resize: vertical; }
+  .jam-app .chat-messages { height: min(22rem, 35vh); overflow-y: auto; margin: .5rem 0; }
+  .jam-app .chat-message { padding: .5rem 0; border-bottom: 1px solid var(--jam-border); overflow-wrap: anywhere; }
+  .jam-app .chat-message small { display: block; }
+  .jam-app .chat-message p { margin: .15rem 0; white-space: pre-wrap; }
+  .jam-app .song-notes { max-width: 14rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .jam-app .jam-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); gap: 1rem; align-items: start; }
+  .jam-app .jam-main, .jam-app .jam-sidebar { min-width: 0; }
+  .jam-app .jam-tabs { display: flex; gap: .4rem; margin: .5rem 0; }
+  .jam-app .jam-tabs[hidden], .jam-app .jam-main[hidden], .jam-app .jam-sidebar[hidden] { display: none; }
+  .jam-app .jam-tabs button { flex: 1; background: #e4e6eb; color: #050505; }
+  .jam-app .jam-tabs button[aria-selected="true"], .jam-app .jam-tabs button[aria-selected="true"]:hover { background: var(--jam-accent); border-color: var(--jam-accent); color: #fff; }
+  .jam-app .participant-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding: .5rem 0; border-bottom: 1px solid var(--jam-border); text-align: center; }
+  .jam-app .participant-summary strong, .jam-app .participant-summary small { display: block; }
+  .jam-app .participant { padding: .5rem 0; border-bottom: 1px solid var(--jam-border); }
+  .jam-app .participant:last-child { border-bottom: 0; }
+  .jam-app .participant-avatar { display: grid; place-items: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #e4e6eb; color: #65676b; font-weight: bold; }
+  .jam-app .participant-info { min-width: 0; overflow-wrap: anywhere; }
+  .jam-app .participant-info strong, .jam-app .participant-info small { display: block; }
+  .jam-app .participant-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem; }
+  .jam-app .participant-heading strong { min-width: 0; }
+  .jam-app .participant-badge { display: inline-block; padding: 0 .35rem; border-radius: .3rem; background: #e7f3ff; color: #0758b8; font-size: .75rem; font-weight: 700; }
+  .jam-app .participant-details { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .6rem; font-size: .8rem; }
+  .jam-app .participant-details [aria-disabled="true"] { color: #65676b; cursor: not-allowed; text-decoration: none; }
+  .jam-app .participant-dialog { width: min(94vw, 48rem); }
+  .jam-app .participant-picker { display: grid; grid-template-columns: minmax(0, 3fr) minmax(10rem, 2fr); gap: 1rem; }
+  .jam-app .participant-results { max-height: 22rem; overflow-y: auto; }
+  .jam-app .participant-dialog .participant-choice { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--jam-border); font-weight: normal; }
+  .jam-app .participant-choice .participant-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .jam-app .participant-dialog .participant-choice input { width: 1.15rem; height: 1.15rem; min-height: 0; margin: 0; }
+  .jam-app .participant-selected { background: #f0f2f5; border-radius: .4rem; padding: .75rem; overflow-wrap: anywhere; }
+  .jam-app .participant-selected p { margin: .4rem 0; }
+  .jam-app .jam-link { display: block; padding: 1rem; border: 1px solid var(--jam-border); border-radius: .6rem; margin: .65rem 0; text-decoration: none; color: inherit; background: #fff; }
+  .jam-app .jam-link:hover, .jam-app .jam-link:focus { background: #f0f2f5; border-color: var(--jam-accent); }
+  .jam-app .jam-link strong, .jam-app .jam-link span, .jam-app .jam-link small { display: block; }
+  .jam-app .section-heading { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+  .jam-app .jam-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  .jam-app .jam-filters label { display: inline-flex; align-items: center; gap: .3rem; }
+  .jam-app .jam-filters input { width: 1.15rem; height: 1.15rem; min-height: 0; margin: 0; padding: 0; }
+  .jam-app .jam-list-group { margin-top: 1rem; }
+  .jam-app .jam-list-table { width: 100%; min-width: 39rem; border-collapse: collapse; }
+  .jam-app .jam-list-table th, .jam-app .jam-list-table td { padding: .65rem .5rem; border-bottom: 1px solid var(--jam-border); text-align: left; vertical-align: middle; }
+  .jam-app .jam-list-table thead th { background: #f0f2f5; color: #65676b; font-size: .8125rem; }
+  .jam-app .jam-list-table th button { min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+  .jam-app .jam-list-table th button:not(:disabled):hover { background: transparent; color: var(--jam-accent); }
+  .jam-app .jam-list-table th[aria-sort="ascending"] button::after { content: " ▲"; }
+  .jam-app .jam-list-table th[aria-sort="descending"] button::after { content: " ▼"; }
+  .jam-app .jam-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .jam-app .jam-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .jam-app .jam-start-row { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  .jam-app .jam-nav { position: sticky; top: .25rem; z-index: 2; display: flex; gap: .5rem; margin: .75rem 0 1rem; padding: .35rem; border: 1px solid var(--jam-border); border-radius: .5rem; background: #fff; box-shadow: 0 1px 2px #0000001a; }
+  .jam-app .jam-nav a { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: .5rem .75rem; border-radius: .375rem; color: #65676b; font-weight: 600; text-decoration: none; }
+  .jam-app .jam-nav a:hover, .jam-app .jam-nav a:focus { background: #f0f2f5; }
+  .jam-app .inactive { opacity: .55; text-decoration: line-through; }
+  .jam-app .tentative { color: #705600; }
+  .jam-app .notice { padding: .75rem; border-radius: .5rem; background: #e7f3ff; overflow-wrap: anywhere; }
+  .jam-app .error { background: #fff0ef; color: #7a1717; }
+  .jam-app .selected { font-weight: bold; }
+  .jam-app small { color: #65676b; }
+  @media (min-width: 601px) {
+    .jam-app button, .jam-app input, .jam-app select { min-height: 2.25rem; margin: .1rem; padding: .4rem .75rem; }
+    .jam-app .jam-link { display: inline-flex; flex-direction: column; vertical-align: top; width: min(100%, 22rem); padding: .75rem 1rem; margin: .25rem .5rem .25rem 0; }
+  }
+  @media (max-width: 600px) {
+    .jam-app { padding: .65rem; }
+    .jam-app section { margin: .7rem 0; }
+    .jam-app .row { align-items: stretch; }
+    .jam-app .row > input, .jam-app .row > select { flex-basis: 100%; width: 100%; }
+    .jam-app .row > button { flex: 1 1 auto; }
+    .jam-app .jam-link { padding: .9rem; }
+    .jam-app .participant-picker { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .jam-app .jam-layout { display: flex; flex-direction: column; }
+    .jam-app .jam-main, .jam-app .jam-sidebar { width: 100%; }
+  }
+</style>
+<div class="jam-app">
+  <div class="page-heading">
+    <h1 id="jam-page-title">Random Rockers Jams</h1>
+    <span id="jam-message" class="page-status" role="status" hidden>Page status: Loading jams...</span>
+  </div>
+  {% if user %}
+  <div id="jam-app" data-contact="{{ user.id }}" data-global-admin="{% if user.roles contains 'Administrators' %}true{% else %}false{% endif %}" data-web-roles="{{ user.roles | join: '|' | escape }}">
+    <div id="jam-content"></div>
+  </div>
+  <script>
+/*__RECOMMENDATIONS__*/
+  </script>
+  <script>
+  (() => {
+    'use strict';
+    const root = document.getElementById('jam-app');
+    const pageTitle = document.getElementById('jam-page-title');
+    const message = document.getElementById('jam-message');
+    message.hidden = false;
+    const content = document.getElementById('jam-content');
+    const currentUser = root.dataset.contact.toLowerCase();
+    const globalAdmin = window.jamPreviewFeatures ? Boolean(window.jamPreviewFeatures.isAdministrator) : root.dataset.globalAdmin === 'true';
+    const canEdit = globalAdmin || Boolean(window.jamPreviewFeatures?.canEdit) ||
+      (root.dataset.webRoles || '').split('|').some(role => role.trim().toLowerCase() === 'jam participants');
+    const sets = {
+      jams: 'rr_jams?$select=rr_jamid,rr_name,rr_plannedstart,rr_startedat,rr_jamstatus,rr_description',
+      participants: 'rr_jamparticipants?$select=rr_jamparticipantid,rr_name,rr_playername,rr_isjamadmin,rr_participationstatus,_rr_jamid_value,_rr_contactid_value',
+      songs: 'rr_jamsongs?$select=rr_jamsongid,rr_name,rr_artist,rr_link,rr_durmins',
+      songRoles: 'rr_jamsongroles?$select=rr_jamsongroleid,rr_role,_rr_songid_value',
+      knowledge: 'rr_jamknowledges?$select=rr_jamknowledgeid,_rr_contactid_value,_rr_songroleid_value',
+      suggestions: 'rr_jamsuggestions?$select=rr_jamsuggestionid,rr_playorder,rr_notes,rr_isremoved,rr_removalreason,_rr_jamid_value,_rr_songid_value',
+      messages: 'rr_jammessages?$select=rr_jammessageid,rr_message,rr_playername,createdon,_rr_jamid_value,_rr_suggestionid_value',
+      slots: 'rr_jamslots?$select=rr_jamslotid,rr_role,_rr_suggestionid_value,_rr_selectedvolunteerid_value',
+      volunteers: 'rr_jamvolunteers?$select=rr_jamvolunteerid,rr_playername,_rr_contactid_value,_rr_slotid_value',
+      plays: 'rr_jamplaies?$select=rr_jamplayid,rr_name,rr_startedat,rr_endedat,rr_durationmins,rr_durationadjusted,_rr_jamid_value,_rr_suggestionid_value',
+      playPlayers: 'rr_jamplayplayers?$select=rr_jamplayplayerid,rr_playername,_rr_playid_value,_rr_contactid_value'
+    };
+    let data = {}, selectedJam = null, busy = false, timer = null, activeJamTab = 'songs', jamTabs = null;
+    let refreshGeneration = 0, polling = false, autoRefreshFailed = false;
+    const showJamGroups = { running: true, upcoming: true, past: true };
+    const songSort = new Map();
+    const jamSort = {
+      running: { column: 'Date', direction: -1 },
+      upcoming: { column: 'Date', direction: 1 },
+      past: { column: 'Date', direction: -1 }
+    };
+    let chatScope = 'all', chatJam = null, chatPanel = null, chatSending = false, chatStatus = '', chatError = false;
+    const chatDrafts = new Map();
+    const compactLayout = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 900px)') : null;
+    if (compactLayout?.addEventListener) compactLayout.addEventListener('change', updateJamTabs);
+    else if (compactLayout?.addListener) compactLayout.addListener(updateJamTabs);
+    const routePath = () => (window.location?.pathname || '/jam-preview').replace(/\/+$/, '').toLowerCase() || '/';
+    const routeJam = () => {
+      const match = /[?&]jamId=([^&]*)/.exec(window.location?.search || '');
+      try { return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null; } catch (_) { return null; }
+    };
+    const key = value => String(value || '').toLowerCase();
+    const equal = (a, b) => key(a) === key(b);
+    const participationStatus = participant => participant?.rr_participationstatus || 'Going';
+    const node = (tag, text, cls) => {
+      const e = document.createElement(tag);
+      if (text !== undefined && text !== null) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    };
+    const formatDate = value => value ? new Date(value).toLocaleString() : 'Not scheduled';
+    function notice(text, error = false) { message.textContent = 'Page status: ' + text; message.className = error ? 'page-status page-status-error' : 'page-status'; }
+    async function token() {
+      return new Promise((resolve, reject) => window.shell.getTokenDeferred().done(resolve).fail(reject));
+    }
+    async function api(path, options = {}) {
+      const headers = { Accept: 'application/json', '__RequestVerificationToken': await token(), ...options.headers };
+      const response = await fetch(path.startsWith('/') ? path : '/_api/' + path, { ...options, headers, credentials: 'same-origin' });
+      if (!response.ok) {
+        let error = 'Request failed (' + response.status + ').', code;
+        try {
+          const body = await response.json();
+          error = body.error?.message || error;
+          if (/^[\w-]{1,40}$/.test(body.error?.code || '')) code = body.error.code;
+        } catch (_) {}
+        throw Object.assign(new Error(error), { status: response.status, code });
+      }
+      return response;
+    }
+    async function rows(path) {
+      const result = [];
+      const table = path.split('?')[0], visited = new Set();
+      let cursor = '';
+      do {
+        const url = '/_api/serverlogics/jam-live-read?table=' + encodeURIComponent(table) +
+          (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+        const envelope = await (await api(url)).json();
+        const page = typeof envelope.data === 'string' ? JSON.parse(envelope.data) : envelope.data;
+        if (!envelope.success || !page || page.error || !Array.isArray(page.value))
+          throw Object.assign(new Error('Data read failed.'), { status: Number.isInteger(page?.status) ? page.status : 500 });
+        result.push(...page.value);
+        cursor = page.next || '';
+        if (cursor && visited.has(cursor)) throw new Error('Invalid continuation.');
+        if (cursor) visited.add(cursor);
+      } while (cursor);
+      return result;
+    }
+    async function submitCommand(action, payload) {
+      const response = await api('rr_jamcommands', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rr_name: 'Jam portal action', rr_action: action, rr_payload: JSON.stringify(payload) })
+      });
+      const id = response.headers.get('entityid');
+      if (!id) throw new Error('The action was submitted, but its result could not be read. Refresh before retrying.');
+      const result = await (await api('rr_jamcommands(' + id + ')?$select=rr_result')).json();
+      return JSON.parse(result.rr_result);
+    }
+    async function command(action, payload, showNotice = notice) {
+      if (!canEdit) { showNotice('Only Jam participants or Administrators can edit.', true); return; }
+      if (busy) return;
+      busy = true;
+      refreshGeneration++;
+      try {
+        showNotice('Saving...');
+        const result = await submitCommand(action, payload);
+        await refresh();
+        showNotice('Saved.');
+        return result;
+      } catch (error) {
+        let detail = '';
+        if (error.code === '90040106' || /associate or disassociate table contact to rr_jamcommand/i.test(error.message || '')) {
+          try {
+            const self = await (await api('contacts(' + currentUser + ')?$select=contactid')).json();
+            detail = equal(self.contactid, currentUser) ? ' Your signed-in contact is readable.' : ' Your signed-in contact was not returned.';
+          } catch (check) {
+            detail = ' Signed-in contact read failed' + (Number.isInteger(check?.status) ? ' (HTTP ' + check.status + ')' : '') + '.';
+          }
+        }
+        showNotice((error.message || 'The action failed.') + detail, true);
+      }
+      finally { busy = false; }
+    }
+    function button(label, action, disabled = false) {
+      const b = node('button', label); b.type = 'button'; b.disabled = disabled;
+      b.addEventListener('click', action); return b;
+    }
+    function field(placeholder, type = 'text') {
+      const i = node('input'); i.placeholder = placeholder; i.setAttribute('aria-label', placeholder); i.type = type; return i;
+    }
+    function songPartsField() {
+      const input = field('Parts, comma separated');
+      input.value = 'Vocal, Rhythm Guitar, Lead Guitar, Bass, Keys, Drums';
+      const label = node('label', 'Parts (edit as needed)', 'song-parts');
+      label.append(input);
+      return { input, label };
+    }
+    function songMetadataFields(song = {}) {
+      const linkLabel = node('label', 'Video URL'), link = field('Video URL', 'url');
+      const durationLabel = node('label', 'Duration (minutes)'), duration = field('Minutes', 'number');
+      link.value = song.rr_link || '';
+      duration.value = song.rr_durmins ?? '';
+      duration.min = 0; duration.max = 1440; duration.step = '0.01';
+      linkLabel.append(link); durationLabel.append(duration);
+      return { link, duration, linkLabel, durationLabel };
+    }
+    function roleColumns() {
+      const names = new Map(['Vocal', 'Rhythm Guitar', 'Lead Guitar', 'Bass', 'Keys', 'Drums'].map(name => [key(name), name]));
+      names.set('__other__', 'Other');
+      return names;
+    }
+    function roleMatchesColumn(role, column, columns) {
+      const name = key(String(role.rr_role || '').trim());
+      return column === '__other__' ? Boolean(name) && (!columns.has(name) || name === '__other__') : name === column;
+    }
+    function songTable(roleNames, caption, extraHeaders = [], prefixHeaders = []) {
+      const scroll = node('div', null, 'library-scroll'), table = node('table', null, 'library-table');
+      scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', caption); scroll.setAttribute('tabindex', '0');
+      table.append(node('caption', caption));
+      const head = node('thead'), headings = node('tr');
+      for (const name of [...prefixHeaders, 'Song', 'Artist', ...roleNames.values(), ...extraHeaders, 'Details']) {
+        const heading = node('th', name); heading.scope = 'col'; headings.append(heading);
+      }
+      head.append(headings); table.append(head);
+      const body = node('tbody'); table.append(body); scroll.append(table);
+      return { scroll, body, headings };
+    }
+    function songDetailsEditor(song, jamContext = null) {
+      const edit = node('a', 'Edit details', 'edit-details');
+      edit.href = '#';
+      edit.addEventListener('click', event => {
+        event.preventDefault();
+        const dialog = node('dialog', null, 'song-dialog');
+        dialog.setAttribute('aria-label', 'Edit details for ' + song.rr_name);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.append(node('h2', 'Edit details: ' + song.rr_name));
+        dialog.append(node('small', 'Link and duration are shared by all jams using this song.'));
+        const { link, duration, linkLabel, durationLabel } = songMetadataFields(song);
+        dialog.append(linkLabel, durationLabel, node('h3', 'Parts'));
+        const partList = node('p');
+        function drawParts() {
+          const names = data.songRoles.filter(role => equal(role._rr_songid_value, song.rr_jamsongid)).map(role => role.rr_role);
+          partList.textContent = names.length ? names.join(', ') : 'No parts defined.';
+        }
+        drawParts();
+        const currentJam = jamContext ? jamData() : null;
+        const canAddPart = !jamContext || (currentJam.me && participationStatus(currentJam.me) !== 'DroppedOut') || globalAdmin;
+        dialog.append(partList, node('small', jamContext ?
+          'Parts added here are saved immediately to this jam and the library.' :
+          'Parts are added immediately to the library and apply to future jam suggestions.'));
+        const partRow = node('div', null, 'row'), part = field('New part');
+        part.maxLength = 100;
+        const status = node('p'); status.setAttribute('role', 'status');
+        const dialogNotice = (text, error = false) => {
+          status.textContent = text; status.className = error ? 'notice error' : 'notice';
+        };
+        let save;
+        const add = button('Add part', async () => {
+          if (!part.value.trim()) return dialogNotice('Enter a part.', true);
+          add.disabled = true; save.disabled = true;
+          const result = await command(jamContext ? 'addSlot' : 'addSongRole',
+            jamContext ? { suggestionId: jamContext.suggestionId, role: part.value } :
+              { songId: song.rr_jamsongid, role: part.value }, dialogNotice);
+          if (result) { part.value = ''; drawParts(); if (jamContext) drawJamControls(); }
+          add.disabled = false; save.disabled = false;
+        });
+        partRow.append(part, add);
+        if (canAddPart) dialog.append(partRow);
+        dialog.append(status);
+        const jamControls = node('div');
+        async function manage(action, payload) {
+          const result = await command(action, payload, dialogNotice);
+          if (result) drawJamControls();
+        }
+        function drawJamControls() {
+          jamControls.replaceChildren();
+          if (!jamContext) return;
+          const jam = jamData();
+          if (!jam.admin) return;
+          const index = jam.suggestions.findIndex(item => equal(item.rr_jamsuggestionid, jamContext.suggestionId));
+          if (index < 0) return;
+          jamControls.append(node('h3', 'Jam management'));
+          jamControls.append(button('Move up', () => manage('reorder', { suggestionId: jamContext.suggestionId, direction: 'up' }), index === 0),
+            button('Move down', () => manage('reorder', { suggestionId: jamContext.suggestionId, direction: 'down' }), index === jam.suggestions.length - 1),
+            button('Start song', () => manage('startSong', { suggestionId: jamContext.suggestionId }),
+              !jam.jam.rr_startedat || ['Cancelled', 'Ended'].includes(jam.jam.rr_jamstatus) || jam.plays.some(play => !play.rr_endedat)));
+          data.slots.filter(slot => equal(slot._rr_suggestionid_value, jamContext.suggestionId)).forEach(slot => {
+            const row = node('div', null, 'row'), volunteers = data.volunteers.filter(v => equal(v._rr_slotid_value, slot.rr_jamslotid));
+            const live = jam.plays.some(play => equal(play._rr_suggestionid_value, jamContext.suggestionId) && !play.rr_endedat);
+            const pick = rolePerformerPicker(jam, slot, 'Select performer for ' + slot.rr_role, live, dialogNotice, drawJamControls);
+            row.append(node('strong', slot.rr_role), pick,
+              button('Remove role', () => manage('deleteSlot', { slotId: slot.rr_jamslotid }), volunteers.length > 0));
+            jamControls.append(row);
+          });
+        }
+        if (jamContext) { drawJamControls(); dialog.append(jamControls); }
+        const actions = node('div', null, 'dialog-actions');
+        save = button('Save details', async () => {
+          save.disabled = true; add.disabled = true;
+          const result = await command('editSong', {
+            songId: song.rr_jamsongid, link: link.value, durationMinutes: duration.value,
+            expectedLink: song.rr_link || '', expectedDurationMinutes: song.rr_durmins ?? ''
+          }, dialogNotice);
+          if (result) { dialog.close(); notice('Saved.'); }
+          else { save.disabled = false; add.disabled = false; }
+        });
+        actions.append(save, button('Close', () => dialog.close()));
+        dialog.append(actions); root.append(dialog); dialog.showModal();
+      });
+      edit.setAttribute('aria-label', 'Edit details for ' + song.rr_name);
+      return edit;
+    }
+    function actionLink(text, label, action) {
+      const link = node('a', text, 'edit-details'); link.href = '#';
+      link.setAttribute('aria-label', label);
+      link.addEventListener('click', event => { event.preventDefault(); return action(); });
+      return link;
+    }
+    function createDialog(title) {
+      const dialog = node('dialog', null, 'song-dialog');
+      dialog.setAttribute('aria-label', title);
+      dialog.addEventListener('close', () => dialog.remove());
+      dialog.append(node('h2', title)); root.append(dialog);
+      return dialog;
+    }
+    function notesCell(j, entry, songName) {
+      const cell = node('td'), original = entry.rr_notes || '';
+      cell.append(node('div', original || '—', 'song-notes'));
+      if (canEdit && j.me && participationStatus(j.me) === 'Going') {
+        cell.append(actionLink('Edit notes', 'Edit notes for ' + songName, () => {
+          const dialog = createDialog('Notes: ' + songName), label = node('label', 'Song notes'), input = node('textarea');
+          input.setAttribute('aria-label', 'Song notes'); input.maxLength = 4000; input.value = original;
+          label.append(input);
+          const status = node('p'); status.setAttribute('role', 'status');
+          const actions = node('div', null, 'dialog-actions');
+          const save = button('Save notes', async () => {
+            save.disabled = true;
+            const result = await command('saveNote', {
+              jamId: selectedJam, suggestionId: entry.rr_jamsuggestionid, note: input.value, expectedNote: original
+            }, (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+            if (result) { dialog.close(); notice('Notes saved.'); }
+            else save.disabled = false;
+          });
+          actions.append(save, button('Close', () => dialog.close()));
+          dialog.append(label, status, actions); dialog.showModal();
+        }));
+      }
+      return cell;
+    }
+    function renderChat(j, parent) {
+      if (!equal(chatJam, selectedJam)) {
+        chatJam = selectedJam; chatScope = 'all'; chatDrafts.clear(); chatStatus = ''; chatError = false;
+      }
+      const panel = section('Jam chat', parent);
+      panel.className = 'chat-window'; panel.id = 'jam-chat';
+      function draw() {
+        panel.replaceChildren(node('h2', 'Jam chat'));
+        const filter = node('select'); filter.setAttribute('aria-label', 'Chat messages to show');
+        option(filter, 'all', 'All jam and song messages');
+        option(filter, 'general', 'General jam messages only');
+        for (const suggestion of j.suggestions) {
+          const song = data.songs.find(item => equal(item.rr_jamsongid, suggestion._rr_songid_value));
+          option(filter, 'song:' + suggestion.rr_jamsuggestionid, 'Song: ' + (song?.rr_name || 'Unknown song'));
+        }
+        if (chatScope.startsWith('song:') && !j.suggestions.some(item => equal(item.rr_jamsuggestionid, chatScope.slice(5))))
+          chatScope = 'all';
+        filter.value = chatScope; filter.disabled = chatSending;
+        filter.addEventListener('change', () => { chatScope = filter.value; chatStatus = ''; chatError = false; draw(); chatPanel.filter.focus(); });
+        panel.append(filter);
+        const list = node('div', null, 'chat-messages'); list.setAttribute('aria-live', 'polite');
+        const songId = chatScope.startsWith('song:') ? chatScope.slice(5) : '';
+        const messages = data.messages.filter(message => equal(message._rr_jamid_value, selectedJam) &&
+          (songId ? equal(message._rr_suggestionid_value, songId) : chatScope === 'all' || !message._rr_suggestionid_value))
+          .sort((a, b) => Date.parse(a.createdon) - Date.parse(b.createdon));
+        if (!messages.length) list.append(node('p', 'No messages yet.'));
+        messages.forEach(message => {
+          const item = node('div', null, 'chat-message');
+          let context = 'General jam';
+          if (message._rr_suggestionid_value) {
+            const suggestion = data.suggestions.find(row => equal(row.rr_jamsuggestionid, message._rr_suggestionid_value));
+            const song = suggestion && data.songs.find(row => equal(row.rr_jamsongid, suggestion._rr_songid_value));
+            context = 'Song: ' + (song?.rr_name || 'Unknown song');
+          }
+          item.append(node('strong', message.rr_playername), node('small', context + ' · ' + formatDate(message.createdon)),
+            node('p', message.rr_message));
+          list.append(item);
+        });
+        panel.append(list);
+        list.scrollTop = list.scrollHeight;
+        const label = node('label', songId ? 'Message this song' : 'General jam message'), input = node('textarea');
+        input.setAttribute('aria-label', songId ? 'Song message' : 'Jam message'); input.maxLength = 2000;
+        const canPost = Boolean(canEdit && j.me && ['Going', 'Tentative'].includes(participationStatus(j.me)));
+        input.value = chatDrafts.get(chatScope) || ''; input.disabled = !canPost || chatSending;
+        input.addEventListener('input', () => chatDrafts.set(chatScope, input.value));
+        label.append(input);
+        if (canPost) panel.append(label);
+        else panel.append(node('small', canEdit ? 'Join the jam as Going or Tentative to post.' : 'Only Jam participants or Administrators can post.'));
+        const status = node('p', chatStatus); status.setAttribute('role', 'status');
+        if (chatStatus) status.className = chatError ? 'notice error' : 'notice';
+        panel.append(status);
+        const send = button('Send', async () => {
+          if (busy) { chatStatus = 'Another action is still saving. Try again shortly.'; chatError = true; draw(); return; }
+          const scope = chatScope, text = input.value, jam = selectedJam;
+          chatDrafts.set(scope, text); chatSending = true; send.disabled = true; input.disabled = true; filter.disabled = true;
+          const result = await command('postMessage', {
+            jamId: jam, suggestionId: songId, message: text
+          }, (message, error = false) => { chatStatus = message; chatError = error; status.textContent = message; status.className = error ? 'notice error' : 'notice'; });
+          chatSending = false;
+          if (result) { chatDrafts.delete(scope); chatStatus = 'Sent.'; chatError = false; }
+          render();
+          if (chatPanel && chatScope === scope) (chatPanel.input.disabled ? chatPanel.filter : chatPanel.input).focus();
+        }, !canPost || chatSending);
+        if (canPost) panel.append(send);
+        chatPanel = { panel, filter, input, draw };
+      }
+      draw();
+    }
+    function focusSongChat(suggestionId) {
+      if (!chatPanel || chatSending) return;
+      chatScope = 'song:' + suggestionId; chatStatus = ''; chatError = false;
+      selectJamTab('participants'); chatPanel.draw();
+      chatPanel.panel.scrollIntoView?.({ block: 'nearest' });
+      if (!chatPanel.input.disabled) chatPanel.input.focus();
+      else chatPanel.filter.focus();
+    }
+    function section(title, parent = content) {
+      const s = node('section'); s.append(node('h2', title)); parent.append(s); return s;
+    }
+    function option(select, value, text) {
+      const o = node('option', text); o.value = value; select.append(o);
+    }
+    function jamData() {
+      const jam = data.jams.find(x => equal(x.rr_jamid, selectedJam));
+      const participants = data.participants.filter(x => equal(x._rr_jamid_value, selectedJam));
+      const me = participants.find(x => equal(x._rr_contactid_value, currentUser));
+      const admin = canEdit && (globalAdmin || Boolean(me?.rr_isjamadmin && participationStatus(me) === 'Going'));
+      const allSuggestions = data.suggestions.filter(x => equal(x._rr_jamid_value, selectedJam))
+        .sort((a, b) => (a.rr_playorder || 0) - (b.rr_playorder || 0));
+      const suggestions = allSuggestions.filter(x => !x.rr_isremoved);
+      const removedSuggestions = allSuggestions.filter(x => x.rr_isremoved);
+      const plays = data.plays.filter(x => equal(x._rr_jamid_value, selectedJam));
+      return { jam, participants, me, admin, suggestions, removedSuggestions, plays };
+    }
+    function editingInProgress() {
+      const focused = document.activeElement;
+      return busy || chatSending || Boolean(document.querySelector?.('dialog[open]')) ||
+        Boolean(focused && (/^(INPUT|TEXTAREA|SELECT)$/i.test(focused.tagName || '') || focused.isContentEditable));
+    }
+    async function refresh(background = false) {
+      const generation = background ? refreshGeneration : ++refreshGeneration;
+      const names = Object.keys(sets);
+      const results = await Promise.allSettled(names.map(name => rows(sets[name])));
+      const failures = results.flatMap((result, i) => {
+        if (result.status === 'fulfilled') return [];
+        const error = result.reason;
+        const detail = Number.isInteger(error?.status) ? 'HTTP ' + error.status +
+          (error.code ? ', code ' + error.code : '') : 'network or security-token error';
+        return [sets[names[i]].split('?')[0] + ' (' + detail + ')'];
+      });
+      if (failures.length) throw new Error('Could not load: ' + failures.join('; '));
+      if (background && (generation !== refreshGeneration || document.hidden || editingInProgress())) return false;
+      const next = Object.fromEntries(names.map((name, i) => [name, results[i].value]));
+      next.jams.sort((a, b) => (Date.parse(b.rr_plannedstart) || 0) - (Date.parse(a.rr_plannedstart) || 0));
+      if (background && JSON.stringify(next) === JSON.stringify(data)) return true;
+      data = next;
+      if (routePath() === '/jam-edit') selectedJam = routeJam();
+      else if (!data.jams.some(x => equal(x.rr_jamid, selectedJam))) selectedJam = data.jams[0]?.rr_jamid || null;
+      render();
+      return true;
+    }
+    async function autoRefresh() {
+      if (polling || document.hidden || editingInProgress()) return;
+      polling = true;
+      try {
+        const applied = await refresh(true);
+        if (applied && autoRefreshFailed) { autoRefreshFailed = false; notice('Ready.'); }
+      } catch (_) {
+        autoRefreshFailed = true; notice('Automatic refresh failed; retrying.', true);
+      } finally { polling = false; }
+    }
+    function render() {
+      if (timer) clearInterval(timer);
+      jamTabs = null;
+      chatPanel = null;
+      content.replaceChildren();
+      if (pageTitle) pageTitle.textContent = routePath() === '/all-songs' ? 'All songs' :
+        routePath() === '/jam-edit' ? 'Jam details' : 'Random Rockers Jams';
+      if (routePath() === '/all-songs') { renderLibrary(); return; }
+      if (routePath() === '/jam-edit') { renderJamDetail(); return; }
+      renderJamList();
+    }
+    function renderNav() {
+      if (document.querySelector?.('.rr-header-nav')) return;
+      const nav = node('nav', null, 'jam-nav');
+      nav.setAttribute('aria-label', 'Jam organizer navigation');
+      const jams = node('a', 'Jams'); jams.href = '/';
+      const songs = node('a', 'All songs'); songs.href = '/all-songs/';
+      nav.append(jams, songs);
+      content.append(nav);
+    }
+    function renderJamList() {
+      renderNav();
+      const picker = node('section'), heading = node('div', null, 'section-heading');
+      heading.append(node('h2', 'Jams')); picker.append(heading); content.append(picker);
+      if (globalAdmin) {
+        heading.append(actionLink('Add jam', 'Add jam', () => {
+          const dialog = createDialog('Add jam');
+          const nameLabel = node('label', 'Jam name'), name = field('Jam name');
+          const startLabel = node('label', 'Planned start'), start = field('Planned start', 'datetime-local');
+          const descriptionLabel = node('label', 'Description'), description = node('textarea');
+          description.setAttribute('aria-label', 'Description'); description.maxLength = 4000;
+          descriptionLabel.append(description);
+          nameLabel.append(name); startLabel.append(start);
+          const status = node('p'); status.setAttribute('role', 'status');
+          const dialogNotice = (text, error = false) => {
+            status.textContent = text; status.className = error ? 'notice error' : 'notice';
+          };
+          const actions = node('div', null, 'dialog-actions');
+          const save = button('Create jam', async () => {
+            const date = new Date(start.value);
+            if (!name.value.trim() || !start.value || !Number.isFinite(date.getTime()))
+              return dialogNotice('Enter a jam name and valid planned start.', true);
+            save.disabled = true;
+            const result = await command('createJam', {
+              name: name.value.trim(), plannedStart: date.toISOString(), description: description.value
+            }, dialogNotice);
+            if (result) { dialog.close(); notice('Jam created.'); }
+            else save.disabled = false;
+          });
+          actions.append(save, button('Close', () => dialog.close()));
+          dialog.append(nameLabel, startLabel, descriptionLabel, status, actions);
+          dialog.showModal();
+        }));
+      }
+      const past = jam => ['Cancelled', 'Ended'].includes(jam.rr_jamstatus);
+      const running = data.jams.filter(jam => !past(jam) && jam.rr_startedat);
+      const upcoming = data.jams.filter(jam => !past(jam) && !jam.rr_startedat);
+      const filters = node('div', null, 'jam-filters');
+      filters.setAttribute('role', 'group'); filters.setAttribute('aria-label', 'Show');
+      filters.append(node('strong', 'Show:')); picker.append(filters);
+      for (const [key, filterLabel, groupLabel, jams] of [
+        ['running', 'Currently Running Jams', 'Running Jams', running],
+        ['upcoming', 'Upcoming Jams', 'Upcoming Jams', upcoming],
+        ['past', 'Past Jams', 'Past Jams', data.jams.filter(past)]
+      ]) {
+        const label = node('label'), check = node('input');
+        check.type = 'checkbox'; check.checked = showJamGroups[key];
+        label.append(check, node('span', filterLabel)); filters.append(label);
+        const group = key !== 'running' || jams.length ? renderJamGroup(picker, key, groupLabel, jams) : null;
+        if (group) group.hidden = !check.checked;
+        check.addEventListener('change', () => {
+          showJamGroups[key] = check.checked;
+          if (group) group.hidden = !check.checked;
+        });
+      }
+    }
+    function renderJamGroup(parent, key, label, jams) {
+      const group = node('div', null, 'jam-list-group');
+      group.append(node('h3', label)); parent.append(group);
+      if (!jams.length) { group.append(node('p', 'No ' + label.toLowerCase() + '.')); return group; }
+      const scroll = node('div', null, 'library-scroll'), table = node('table', null, 'jam-list-table');
+      scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', label); scroll.setAttribute('tabindex', '0');
+      const records = jams.map(jam => {
+        const participants = data.participants.filter(p => equal(p._rr_jamid_value, jam.rr_jamid));
+        const status = ['Cancelled', 'Ended'].includes(jam.rr_jamstatus) ? jam.rr_jamstatus : jam.rr_startedat ? 'Started' : 'Not started';
+        const canManage = canManageJam(jam);
+        return {
+          jam, canManage,
+          values: {
+            Jam: jam.rr_name || '', Date: Date.parse(jam.rr_plannedstart), Status: status,
+            Going: participants.filter(p => participationStatus(p) === 'Going').length,
+            Tentative: participants.filter(p => participationStatus(p) === 'Tentative').length,
+            Manage: canManage ? 'Edit details' + (['Cancelled', 'Ended'].includes(jam.rr_jamstatus) ? '' : ' Cancel jam') : ''
+          }
+        };
+      });
+      const thead = node('thead'), headings = node('tr'), body = node('tbody'), sort = jamSort[key];
+      const columns = ['Jam', 'Date', 'Status', 'Going', 'Tentative', 'Manage'];
+      const headers = columns.map(column => {
+        const th = node('th'), control = node('button', column);
+        th.scope = 'col'; control.type = 'button'; th.append(control); headings.append(th);
+        control.addEventListener('click', () => {
+          if (sort.column === column) sort.direction *= -1;
+          else { sort.column = column; sort.direction = 1; }
+          renderRows();
+        });
+        return th;
+      });
+      thead.append(headings); table.append(thead, body);
+      function renderRows() {
+        headers.forEach((th, i) => {
+          if (columns[i] === sort.column) th.setAttribute('aria-sort', sort.direction === 1 ? 'ascending' : 'descending');
+          else th.removeAttribute('aria-sort');
+        });
+        const sorted = [...records].sort((a, b) => {
+          const x = a.values[sort.column], y = b.values[sort.column];
+          if (sort.column === 'Date') {
+            if (!Number.isFinite(x)) return Number.isFinite(y) ? 1 : 0;
+            if (!Number.isFinite(y)) return -1;
+          }
+          return sort.direction * (typeof x === 'number' ? x - y : x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true }));
+        });
+        body.replaceChildren();
+        sorted.forEach(({ jam, canManage, values }) => {
+          const row = node('tr'), title = node('th'), link = node('a', jam.rr_name);
+          title.scope = 'row';
+          link.href = '/jam-edit/?jamId=' + encodeURIComponent(jam.rr_jamid);
+          title.append(link); row.append(title, node('td', formatDate(jam.rr_plannedstart)),
+            node('td', values.Status), node('td', String(values.Going)), node('td', String(values.Tentative)));
+          const manage = node('td');
+          if (canManage) manage.append(jamManagement(jam));
+          row.append(manage); body.append(row);
+        });
+      }
+      renderRows();
+      scroll.append(table); group.append(scroll);
+      return group;
+    }
+    function canManageJam(jam) {
+      return canEdit && (globalAdmin || data.participants.some(person => equal(person._rr_jamid_value, jam.rr_jamid) &&
+        equal(person._rr_contactid_value, currentUser) && person.rr_isjamadmin && participationStatus(person) === 'Going'));
+    }
+    function jamManagement(jam) {
+      const actions = node('div', null, 'jam-actions');
+      actions.append(actionLink('Edit details', 'Edit jam details for ' + jam.rr_name, () => {
+        const dialog = createDialog('Edit jam details'), startLabel = node('label', 'Planned start'),
+          start = field('Planned start', 'datetime-local'), descriptionLabel = node('label', 'Description'), description = node('textarea');
+        const date = new Date(jam.rr_plannedstart || NaN);
+        start.step = '0.001';
+        start.value = Number.isFinite(date.getTime()) ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 23) : '';
+        description.setAttribute('aria-label', 'Description'); description.maxLength = 4000;
+        description.value = jam.rr_description || '';
+        startLabel.append(start); descriptionLabel.append(description);
+        const status = node('p'); status.setAttribute('role', 'status');
+        const dialogNotice = (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; };
+        const buttons = node('div', null, 'dialog-actions');
+        const save = button('Save details', async () => {
+          const planned = new Date(start.value);
+          if (!start.value || !Number.isFinite(planned.getTime())) return dialogNotice('Enter a valid planned start.', true);
+          save.disabled = true;
+          const result = await command('editJamDetails', {
+            jamId: jam.rr_jamid, plannedStart: planned.toISOString(), description: description.value,
+            expectedPlannedStart: jam.rr_plannedstart || '', expectedDescription: jam.rr_description || ''
+          }, dialogNotice);
+          if (result) { dialog.close(); notice('Jam details saved.'); }
+          else save.disabled = false;
+        });
+        buttons.append(save, button('Close', () => dialog.close()));
+        dialog.append(startLabel, descriptionLabel, status, buttons); dialog.showModal();
+      }));
+      if (!['Cancelled', 'Ended'].includes(jam.rr_jamstatus)) actions.append(actionLink('Cancel jam', 'Cancel jam ' + jam.rr_name, () => {
+        const dialog = createDialog('Cancel jam');
+        dialog.append(node('p', 'Cancel ' + jam.rr_name + '? Its songs, participants, and history will be kept.'));
+        const status = node('p'); status.setAttribute('role', 'status');
+        const dialogNotice = (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; };
+        const buttons = node('div', null, 'dialog-actions');
+        const cancel = button('Confirm cancellation', async () => {
+          cancel.disabled = true;
+          const result = await command('cancelJam', { jamId: jam.rr_jamid }, dialogNotice);
+          if (result) { dialog.close(); notice('Jam cancelled.'); }
+          else cancel.disabled = false;
+        });
+        buttons.append(cancel, button('Keep jam', () => dialog.close()));
+        dialog.append(status, buttons); dialog.showModal();
+      }));
+      return actions;
+    }
+    function renderJamDetail() {
+      renderNav();
+      const j = jamData();
+      if (!j.jam) {
+        const s = section('Jam not found'); s.append(node('p', 'This jam is unavailable.'));
+        const back = node('a', 'Back to jams'); back.href = '/'; s.append(back);
+        return;
+      }
+      content.append(node('h2', j.jam.rr_name));
+      const overview = section('Jam details');
+      overview.append(node('p', formatDate(j.jam.rr_plannedstart)));
+      if (j.jam.rr_description) overview.append(node('p', j.jam.rr_description, 'jam-description'));
+      if (j.admin) overview.append(jamManagement(j.jam));
+      const participation = node('label'), status = node('select');
+      status.setAttribute('aria-label', 'Participation status');
+      option(status, '', 'Not participating');
+      option(status, 'Going', 'Going');
+      option(status, 'Tentative', 'Tentative');
+      if (j.me) option(status, 'DroppedOut', 'Dropped out');
+      const previousStatus = j.me ? participationStatus(j.me) : '';
+      status.value = previousStatus;
+      status.disabled = !canEdit || Boolean(j.me?.rr_isjamadmin && previousStatus === 'Going');
+      status.addEventListener('change', async () => {
+        const selected = status.value;
+        if (!selected && !j.me) return;
+        const result = await command('setParticipationStatus', {
+          jamId: selectedJam, status: selected || 'DroppedOut'
+        });
+        if (!result) status.value = previousStatus;
+      });
+      participation.append(document.createTextNode('Participation: '), status);
+      overview.append(participation);
+      if (!canEdit) overview.append(node('small', 'Only Jam participants or Administrators can edit.'));
+      else if (status.disabled) overview.append(node('small', 'Jam admins must be Going. Remove your admin role to change attendance.'));
+      const startRow = node('div', null, 'jam-start-row');
+      startRow.append(node('p', j.jam.rr_jamstatus === 'Cancelled' ? 'Jam cancelled.' :
+        j.jam.rr_jamstatus === 'Ended' ? 'Jam ended.' :
+        j.jam.rr_startedat ? 'Jam started: ' + formatDate(j.jam.rr_startedat) : 'Jam has not started.'));
+      if (j.admin && !['Cancelled', 'Ended'].includes(j.jam.rr_jamstatus)) {
+        const started = Boolean(j.jam.rr_startedat);
+        const live = j.plays.some(play => !play.rr_endedat);
+        const toggle = button(started ? 'End jam' : 'Start jam', () =>
+          command(started ? 'endJam' : 'startJam', { jamId: selectedJam }), started && live);
+        if (started && live) toggle.title = 'Stop the current song first.';
+        startRow.append(toggle);
+      }
+      overview.append(startRow);
+      const tabs = node('div', null, 'jam-tabs'), layout = node('div', null, 'jam-layout'),
+        main = node('div', null, 'jam-main'), sidebar = node('aside', null, 'jam-sidebar');
+      tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Jam sections');
+      main.id = 'jam-songs-panel'; sidebar.id = 'jam-participants-panel';
+      const songsTab = button('Songs', () => selectJamTab('songs'));
+      const participantsTab = button('Participants & chat', () => selectJamTab('participants'));
+      songsTab.id = 'jam-songs-tab'; participantsTab.id = 'jam-participants-tab';
+      songsTab.setAttribute('role', 'tab'); participantsTab.setAttribute('role', 'tab');
+      songsTab.setAttribute('aria-controls', main.id); participantsTab.setAttribute('aria-controls', sidebar.id);
+      for (const [tab, name] of [[songsTab, 'songs'], [participantsTab, 'participants']]) {
+        tab.addEventListener('keydown', event => {
+          let next;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = name === 'songs' ? 'participants' : 'songs';
+          else if (event.key === 'Home') next = 'songs';
+          else if (event.key === 'End') next = 'participants';
+          if (!next) return;
+          event.preventDefault(); selectJamTab(next);
+          (next === 'songs' ? songsTab : participantsTab).focus();
+        });
+      }
+      tabs.append(songsTab, participantsTab);
+      layout.append(main, sidebar);
+      content.append(tabs);
+      content.append(layout);
+      jamTabs = { tabs, main, sidebar, songsTab, participantsTab };
+      updateJamTabs();
+      renderParticipants(j, sidebar);
+      renderChat(j, sidebar);
+      renderSuggestions(j, main);
+      if (j.jam.rr_startedat) renderRecommendations(j, main);
+      renderRemovedSongs(j, main);
+    }
+    function selectJamTab(tab) {
+      activeJamTab = tab;
+      updateJamTabs();
+    }
+    function updateJamTabs() {
+      if (!jamTabs) return;
+      const mobile = Boolean(compactLayout?.matches);
+      const { tabs, main, sidebar, songsTab, participantsTab } = jamTabs;
+      tabs.hidden = !mobile;
+      main.hidden = mobile && activeJamTab !== 'songs';
+      sidebar.hidden = mobile && activeJamTab !== 'participants';
+      songsTab.setAttribute('aria-selected', String(activeJamTab === 'songs'));
+      participantsTab.setAttribute('aria-selected', String(activeJamTab === 'participants'));
+      songsTab.setAttribute('tabindex', activeJamTab === 'songs' ? '0' : '-1');
+      participantsTab.setAttribute('tabindex', activeJamTab === 'participants' ? '0' : '-1');
+      for (const [panel, tab] of [[main, songsTab], [sidebar, participantsTab]]) {
+        if (mobile) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id); }
+        else { panel.removeAttribute('role'); panel.removeAttribute('aria-labelledby'); }
+      }
+    }
+    function renderParticipants(j, parent) {
+      const s = node('section'), heading = node('div', null, 'section-heading'), summary = node('div', null, 'participant-summary');
+      heading.append(node('h2', 'Participants'));
+      if (j.admin) heading.append(actionLink('Add participant', 'Add participant', () => addParticipantsDialog(j)));
+      s.append(heading); parent.append(s);
+      for (const status of ['Going', 'Tentative', 'DroppedOut']) {
+        const label = status === 'DroppedOut' ? 'Dropped out' : status, item = node('div');
+        item.append(node('strong', String(j.participants.filter(p => participationStatus(p) === status).length)), node('small', label));
+        summary.append(item);
+      }
+      s.append(summary);
+      if (!j.participants.length) { s.append(node('p', 'No participants yet.')); return; }
+      for (const status of ['Going', 'Tentative', 'DroppedOut']) {
+        j.participants.filter(p => participationStatus(p) === status).forEach(p => {
+          const name = p.rr_playername || 'Player', row = node('div', null, 'participant');
+          const self = equal(p._rr_contactid_value, currentUser);
+          const info = node('div', null, 'participant-info'), heading = node('div', null, 'participant-heading'),
+            details = node('div', null, 'participant-details');
+          heading.append(node('strong', name));
+          if (p.rr_isjamadmin) heading.append(node('span', 'Jam admin', 'participant-badge'));
+          const statusLabel = status === 'DroppedOut' ? 'Dropped out' : status;
+          if (j.admin && !self) details.append(actionLink(statusLabel, 'Change participation status for ' + name,
+            () => changeParticipantStatusDialog(p, name)));
+          else details.append(node('small', statusLabel));
+          info.append(heading, details);
+          row.append(info);
+          if (canEdit && globalAdmin && !(self && p.rr_isjamadmin)) {
+            const otherAdmin = j.participants.some(other => other !== p && other.rr_isjamadmin && participationStatus(other) === 'Going');
+            const blocked = p.rr_isjamadmin ? !otherAdmin : status !== 'Going';
+            const admin = actionLink(p.rr_isjamadmin ? 'Remove admin' : 'Make admin',
+              (p.rr_isjamadmin ? 'Remove admin from ' : 'Make admin: ') + name,
+              () => { if (!blocked) return command('setJamAdmin', { participantId: p.rr_jamparticipantid, isAdmin: !p.rr_isjamadmin }); });
+            if (blocked) {
+              admin.removeAttribute('href'); admin.setAttribute('aria-disabled', 'true');
+              admin.title = p.rr_isjamadmin ? 'Assign another Going jam admin first.' : 'Only Going participants can be jam admins.';
+            }
+            details.append(admin);
+          }
+          if (j.admin && !self) {
+            const live = j.plays.some(play => !play.rr_endedat);
+            const lastAdmin = p.rr_isjamadmin && !j.participants.some(other => other !== p && other.rr_isjamadmin && participationStatus(other) === 'Going');
+            if (live || lastAdmin) {
+              const unavailable = node('small', 'Remove');
+              unavailable.title = live ? 'Stop the current song first.' : 'Assign another Going jam admin first.';
+              details.append(unavailable);
+            } else details.append(actionLink('Remove', 'Remove participant ' + name, () => {
+              const dialog = createDialog('Remove participant');
+              dialog.append(node('p', 'Remove ' + name + ' from this jam? Their song sign-ups will be removed. Past play records and messages will be kept.'));
+              const status = node('p'); status.setAttribute('role', 'status');
+              const remove = button('Remove participant', async () => {
+                remove.disabled = true;
+                const result = await command('removeParticipant', { participantId: p.rr_jamparticipantid },
+                  (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+                if (result) { dialog.close(); notice('Participant removed.'); }
+                else remove.disabled = false;
+              });
+              const actions = node('div', null, 'dialog-actions'); actions.append(remove, button('Cancel', () => dialog.close()));
+              dialog.append(status, actions); dialog.showModal();
+            }));
+          }
+          s.append(row);
+        });
+      }
+    }
+    function changeParticipantStatusDialog(participant, name) {
+      const dialog = createDialog('Change participation status');
+      dialog.append(node('p', 'Change attendance for ' + name + '. Changing from Going clears selected song roles; sign-ups and history remain.'));
+      const label = node('label', 'Participation status'), choices = node('select');
+      choices.setAttribute('aria-label', 'Participation status for ' + name);
+      option(choices, 'Going', 'Going'); option(choices, 'Tentative', 'Tentative'); option(choices, 'DroppedOut', 'Dropped out');
+      choices.value = participationStatus(participant); label.append(choices);
+      const status = node('p'); status.setAttribute('role', 'status');
+      const save = button('Save status', async () => {
+        if (busy) { status.textContent = 'Another action is still saving. Try again shortly.'; status.className = 'notice error'; return; }
+        save.disabled = true; choices.disabled = true; close.disabled = true;
+        const result = await command('setParticipantStatus', { participantId: participant.rr_jamparticipantid, status: choices.value },
+          (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+        if (result) { dialog.close(); notice('Participation status updated.'); }
+        else { save.disabled = false; choices.disabled = false; close.disabled = false; }
+      });
+      const close = button('Cancel', () => dialog.close());
+      const actions = node('div', null, 'dialog-actions'); actions.append(save, close);
+      dialog.append(label, status, actions); dialog.showModal();
+    }
+    function addParticipantsDialog(j) {
+      const dialog = createDialog('Add participants'); dialog.className += ' participant-dialog';
+      const label = node('label', 'Search by name'), search = field('Search participants by name');
+      search.maxLength = 100; label.append(search);
+      const picker = node('div', null, 'participant-picker'), left = node('div'), right = node('div', null, 'participant-selected');
+      const results = node('div', null, 'participant-results'), resultStatus = node('p');
+      resultStatus.setAttribute('role', 'status');
+      const selected = new Map(), status = node('p'); status.setAttribute('role', 'status');
+      let people = [], more = false, sequence = 0, searchTimer = null, saving = false;
+      const add = button('Add participants', async () => {
+        if (!selected.size) return;
+        saving = true; search.disabled = true; close.disabled = true; draw();
+        const result = await command('addParticipants', { jamId: j.jam.rr_jamid, contactIds: [...selected.keys()] },
+          (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+        if (result) { dialog.close(); notice('Participants added.'); }
+        else { saving = false; search.disabled = false; close.disabled = false; draw(); }
+      }, true);
+      const close = button('Cancel', () => dialog.close());
+      function draw() {
+        results.replaceChildren(); right.replaceChildren(node('strong', selected.size + (selected.size === 1 ? ' participant selected' : ' participants selected')));
+        for (const person of selected.values()) right.append(node('p', person.name));
+        for (const person of people) {
+          const exists = j.participants.some(item => equal(item._rr_contactid_value, person.id));
+          const row = node('label', null, 'participant-choice'), avatar = node('span',
+            person.name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase(), 'participant-avatar');
+          avatar.setAttribute('aria-hidden', 'true');
+          const name = node('span', person.name + (exists ? ' (already in jam)' : ''), 'participant-name');
+          const check = node('input'); check.type = 'checkbox'; check.checked = selected.has(person.id);
+          check.disabled = exists || saving || (!check.checked && selected.size >= 100);
+          check.setAttribute('aria-label', 'Select ' + person.name);
+          check.addEventListener('change', () => { if (check.checked) selected.set(person.id, person); else selected.delete(person.id); draw(); });
+          row.append(avatar, name, check); results.append(row);
+        }
+        add.disabled = saving || selected.size === 0;
+      }
+      async function runSearch(id, term) {
+        if (!dialog.open) return;
+        resultStatus.textContent = 'Searching...';
+        try {
+          const result = await submitCommand('searchParticipants', { jamId: j.jam.rr_jamid, search: term });
+          if (id !== sequence || !dialog.open) return;
+          if (!Array.isArray(result.people)) throw new Error('Invalid search response.');
+          people = result.people.filter(person => person && typeof person.id === 'string' && typeof person.name === 'string');
+          more = Boolean(result.more);
+          resultStatus.textContent = people.length ? (more ? 'Showing the first 20 matches. Refine the search for more.' : '') : 'No matching participants.';
+          draw();
+        } catch (error) {
+          if (id !== sequence || !dialog.open) return;
+          people = []; draw(); resultStatus.textContent = error.message || 'Could not search participants.';
+        }
+      }
+      function scheduleSearch(immediate = false) {
+        const id = ++sequence, term = search.value.trim();
+        if (searchTimer) clearTimeout(searchTimer);
+        if (immediate) runSearch(id, term);
+        else searchTimer = setTimeout(() => runSearch(id, term), 200);
+      }
+      search.addEventListener('input', () => scheduleSearch());
+      left.append(label, resultStatus, results); picker.append(left, right);
+      const actions = node('div', null, 'dialog-actions'); actions.append(add, close);
+      dialog.append(picker, status, actions); draw(); dialog.showModal(); scheduleSearch(true);
+    }
+    function closeSongMatch(value, query) {
+      const actual = String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const wanted = String(query || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!wanted) return true;
+      if (!actual) return false;
+      if (actual.includes(wanted) || wanted.includes(actual)) return true;
+      if (wanted.length < 3) return false;
+      const limit = Math.max(1, Math.min(3, Math.floor(wanted.length / 4)));
+      if (Math.abs(actual.length - wanted.length) > limit) return false;
+      let previous = Array.from({ length: wanted.length + 1 }, (_, index) => index);
+      for (let i = 1; i <= actual.length; i++) {
+        const next = [i];
+        for (let k = 1; k <= wanted.length; k++)
+          next[k] = Math.min(next[k - 1] + 1, previous[k] + 1, previous[k - 1] + (actual[i - 1] === wanted[k - 1] ? 0 : 1));
+        previous = next;
+      }
+      return previous[wanted.length] <= limit;
+    }
+    function addSongLink(jam = null) {
+      return actionLink('Add song', jam ? 'Add song to this jam' : 'Add song to All songs', () => {
+        const dialog = createDialog('Add song');
+        const titleLabel = node('label', 'Song title'), title = field('Song title');
+        const artistLabel = node('label', 'Artist'), artist = field('Artist');
+        title.maxLength = 200; artist.maxLength = 200;
+        titleLabel.append(title); artistLabel.append(artist);
+        const matchLabel = node('label', 'Matching songs'), choices = node('select');
+        choices.setAttribute('aria-label', 'Matching songs'); matchLabel.append(choices);
+        const { link, duration, linkLabel, durationLabel } = songMetadataFields();
+        const roles = songPartsField(), detailHint = node('small');
+        const draft = { link: '', duration: '', roles: roles.input.value };
+        let showingExisting = false;
+        function exactMatches() {
+          return data.songs.filter(song => key((song.rr_name || '').trim()) === key(title.value.trim()) &&
+            key((song.rr_artist || '').trim()) === key(artist.value.trim()));
+        }
+        function showExisting(song) {
+          if (song && !showingExisting) {
+            draft.link = link.value; draft.duration = duration.value; draft.roles = roles.input.value;
+          }
+          if (song) {
+            link.value = song.rr_link || ''; duration.value = song.rr_durmins ?? '';
+            roles.input.value = data.songRoles.filter(role => equal(role._rr_songid_value, song.rr_jamsongid))
+              .map(role => role.rr_role).join(', ');
+          } else if (showingExisting) {
+            link.value = draft.link; duration.value = draft.duration; roles.input.value = draft.roles;
+          }
+          showingExisting = Boolean(song);
+          link.disabled = duration.disabled = roles.input.disabled = showingExisting;
+          detailHint.textContent = showingExisting ?
+            'Existing song details are shown here. Use Edit details to change them.' :
+            'Link, duration, and parts are used when creating a new song.';
+        }
+        function updateMatches() {
+          choices.replaceChildren();
+          const matches = title.value.trim() || artist.value.trim() ? data.songs.filter(song =>
+            closeSongMatch(song.rr_name, title.value) && closeSongMatch(song.rr_artist, artist.value))
+            .sort((a, b) => a.rr_name.localeCompare(b.rr_name)) : [];
+          option(choices, '', matches.length ? 'Select an existing match (optional)' : 'No matching songs');
+          matches.forEach(song => option(choices, song.rr_jamsongid, song.rr_name + (song.rr_artist ? ' — ' + song.rr_artist : '')));
+          choices.value = ''; choices.disabled = !matches.length;
+          const exact = exactMatches();
+          showExisting(title.value.trim() && exact.length === 1 ? exact[0] : null);
+        }
+        title.addEventListener('input', updateMatches); artist.addEventListener('input', updateMatches);
+        choices.addEventListener('change', () => {
+          const song = data.songs.find(item => equal(item.rr_jamsongid, choices.value));
+          if (song) { title.value = song.rr_name; artist.value = song.rr_artist || ''; }
+          const exact = exactMatches();
+          showExisting(song || (title.value.trim() && exact.length === 1 ? exact[0] : null));
+        });
+        updateMatches();
+        const status = node('p'); status.setAttribute('role', 'status');
+        const dialogNotice = (text, error = false) => {
+          status.textContent = text; status.className = error ? 'notice error' : 'notice';
+        };
+        const actions = node('div', null, 'dialog-actions');
+        const add = button('Add song', async () => {
+          if (!title.value.trim()) return dialogNotice('Enter a song title.', true);
+          const exact = exactMatches();
+          if (!choices.value && exact.length > 1) return dialogNotice('Multiple exact matches exist. Select one from the matches.', true);
+          const song = choices.value ? data.songs.find(item => equal(item.rr_jamsongid, choices.value)) : exact[0];
+          if (choices.value && !song) return dialogNotice('The selected song is unavailable. Reopen this dialog and try again.', true);
+          if (song && !jam) return dialogNotice('That song is already in All songs.', true);
+          if (song && data.suggestions.some(item => equal(item._rr_jamid_value, selectedJam) && equal(item._rr_songid_value, song.rr_jamsongid)))
+            return dialogNotice('That song is already in this jam.', true);
+          add.disabled = true;
+          const result = await command(song ? 'suggest' : jam ? 'suggestNewSong' : 'addSong',
+            song ? { jamId: selectedJam, songId: song.rr_jamsongid } :
+              { ...(jam ? { jamId: selectedJam } : {}), title: title.value, artist: artist.value,
+                link: link.value, durationMinutes: duration.value, roles: roles.input.value }, dialogNotice);
+          if (result) { dialog.close(); notice('Saved.'); }
+          else add.disabled = false;
+        });
+        actions.append(add, button('Close', () => dialog.close()));
+        dialog.append(titleLabel, artistLabel, matchLabel, detailHint, linkLabel, durationLabel, roles.label, status, actions);
+        dialog.showModal();
+      });
+    }
+    function addFromLibraryLink(jam) {
+      return actionLink('Add song from All Songs', 'Add song from All Songs', () => {
+        const dialog = createDialog('Add song from All Songs');
+        const titleLabel = node('label', 'Title'), title = field('Filter by title');
+        const bandLabel = node('label', 'Band'), band = field('Filter by band');
+        title.maxLength = band.maxLength = 200;
+        titleLabel.append(title); bandLabel.append(band);
+        const songLabel = node('label', 'Songs'), choices = node('select', null, 'song-list');
+        choices.size = 8;
+        choices.setAttribute('aria-label', 'Select a song from All Songs'); songLabel.append(choices);
+        const status = node('p'); status.setAttribute('role', 'status');
+        const showStatus = (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; };
+        const add = button('Add selected song', async () => {
+          const song = data.songs.find(item => equal(item.rr_jamsongid, choices.value));
+          if (!song) return showStatus('Select a song.', true);
+          const existing = data.suggestions.find(item => equal(item._rr_jamid_value, jam.jam.rr_jamid) && equal(item._rr_songid_value, song.rr_jamsongid));
+          if (existing) return showStatus(existing.rr_isremoved ? 'Restore this song from Removed Songs.' : 'That song is already in this jam.', true);
+          add.disabled = true; choices.disabled = true; title.disabled = true; band.disabled = true;
+          const result = await command('suggest', { jamId: jam.jam.rr_jamid, songId: song.rr_jamsongid }, showStatus);
+          if (result) { dialog.close(); notice('Song added.'); }
+          else { choices.disabled = false; title.disabled = false; band.disabled = false; add.disabled = false; }
+        }, true);
+        function draw() {
+          const previous = choices.value, titleFilter = key(title.value.trim()), bandFilter = key(band.value.trim());
+          const matches = data.songs.filter(song => key(song.rr_name).includes(titleFilter) && key(song.rr_artist).includes(bandFilter))
+            .sort((a, b) => (a.rr_name || '').localeCompare(b.rr_name || '', undefined, { sensitivity: 'base', numeric: true }) ||
+              (a.rr_artist || '').localeCompare(b.rr_artist || '', undefined, { sensitivity: 'base', numeric: true }));
+          choices.replaceChildren();
+          option(choices, '', matches.length ? 'Select a song' : 'No matching songs');
+          for (const song of matches) {
+            const existing = data.suggestions.find(item => equal(item._rr_jamid_value, jam.jam.rr_jamid) && equal(item._rr_songid_value, song.rr_jamsongid));
+            const suffix = existing ? (existing.rr_isremoved ? ' (removed; restore in Removed Songs)' : ' (already in jam)') : '';
+            const choice = node('option', (song.rr_name || 'Untitled') + (song.rr_artist ? ' — ' + song.rr_artist : '') + suffix);
+            choice.value = song.rr_jamsongid; choice.disabled = Boolean(existing); choices.append(choice);
+          }
+          choices.value = matches.some(song => equal(song.rr_jamsongid, previous) &&
+            !data.suggestions.some(item => equal(item._rr_jamid_value, jam.jam.rr_jamid) && equal(item._rr_songid_value, song.rr_jamsongid))) ? previous : '';
+          choices.disabled = !matches.length;
+          add.disabled = !choices.value; status.textContent = ''; status.className = '';
+        }
+        title.addEventListener('input', draw); band.addEventListener('input', draw);
+        choices.addEventListener('change', () => { add.disabled = !choices.value; });
+        const actions = node('div', null, 'dialog-actions'); actions.append(add, button('Close', () => dialog.close()));
+        dialog.append(titleLabel, bandLabel, songLabel, status, actions); draw(); dialog.showModal();
+      });
+    }
+    function rolePerformerPicker(jam, slot, label, live, showNotice = notice, onAssigned = null) {
+      const pick = node('select'), previous = slot._rr_selectedvolunteerid_value || '';
+      pick.setAttribute('aria-label', label);
+      option(pick, '', 'Not selected');
+      const people = jam.participants.filter(person => person._rr_contactid_value && participationStatus(person) === 'Going');
+      const volunteers = data.volunteers.filter(volunteer => equal(volunteer._rr_slotid_value, slot.rr_jamslotid));
+      const eligible = volunteers.filter(volunteer => people.some(person => equal(person._rr_contactid_value, volunteer._rr_contactid_value)))
+        .sort((a, b) => (a.rr_playername || '').localeCompare(b.rr_playername || ''));
+      const others = people.filter(person => !volunteers.some(volunteer => equal(volunteer._rr_contactid_value, person._rr_contactid_value)))
+        .sort((a, b) => (a.rr_playername || '').localeCompare(b.rr_playername || ''));
+      const group = (name, empty) => {
+        const element = node('optgroup'); element.setAttribute('label', name);
+        if (empty) { const choice = node('option', empty); choice.disabled = true; element.append(choice); }
+        pick.append(element); return element;
+      };
+      const volunteerGroup = group('Volunteers', eligible.length ? '' : 'No Going volunteers');
+      eligible.forEach(volunteer => option(volunteerGroup, volunteer.rr_jamvolunteerid, volunteer.rr_playername || 'Player'));
+      const otherGroup = group('Other participants', others.length ? '' : 'No other Going participants');
+      others.forEach(person => option(otherGroup, 'participant:' + person._rr_contactid_value, person.rr_playername || 'Player'));
+      if (previous && !eligible.some(volunteer => equal(volunteer.rr_jamvolunteerid, previous))) {
+        option(pick, previous, 'Previously selected performer (no longer eligible)');
+        pick.children[pick.children.length - 1].disabled = true;
+      }
+      pick.value = previous; pick.disabled = Boolean(live);
+      if (live) pick.title = 'Stop the current song before changing performers.';
+      pick.addEventListener('change', async () => {
+        if (busy) { pick.value = previous; showNotice('Another action is still saving. Try again shortly.', true); return; }
+        const value = pick.value, other = value.startsWith('participant:');
+        pick.disabled = true;
+        const result = await command(other ? 'assignParticipant' : 'assign', other ?
+          { slotId: slot.rr_jamslotid, contactId: value.slice('participant:'.length) } :
+          { slotId: slot.rr_jamslotid, volunteerId: value }, showNotice);
+        if (result && onAssigned) onAssigned();
+        else if (!result) { pick.value = previous; pick.disabled = Boolean(live); }
+      });
+      return pick;
+    }
+    function playStatsLink(j, entry, songName, completed) {
+      return actionLink(j.admin ? 'Edit play stats' : 'View play stats', 'Play stats for ' + songName, () => {
+        const dialog = createDialog('Play stats: ' + songName);
+        dialog.append(node('small', 'Each play is separate. Changing players here does not change current role sign-ups or song knowledge.'));
+        for (const [index, play] of completed.entries()) {
+          const record = node('div', null, 'play-record');
+          record.append(node('h3', 'Play ' + (completed.length - index)));
+          const recorded = data.playPlayers.filter(item => equal(item._rr_playid_value, play.rr_jamplayid));
+          const ids = recorded.map(item => item._rr_contactid_value).filter(Boolean);
+          const invalidPlayers = ids.length !== recorded.length || new Set(ids.map(key)).size !== ids.length;
+          const people = new Map();
+          for (const participant of j.participants) {
+            if (participant._rr_contactid_value)
+              people.set(key(participant._rr_contactid_value), { id: participant._rr_contactid_value, name: participant.rr_playername || 'Player' });
+          }
+          for (const item of recorded) {
+            if (item._rr_contactid_value && !people.has(key(item._rr_contactid_value)))
+              people.set(key(item._rr_contactid_value), { id: item._rr_contactid_value, name: item.rr_playername || 'Former player' });
+          }
+          if (!j.admin) {
+            record.append(node('p', 'Started: ' + formatDate(play.rr_startedat)),
+              node('p', 'Duration: ' + (play.rr_durationmins ?? 'unknown') + ' min'),
+              node('p', 'Players: ' + (recorded.map(item => item.rr_playername ||
+                people.get(key(item._rr_contactid_value))?.name || 'Unknown player').join(', ') || 'None recorded')));
+            dialog.append(record); continue;
+          }
+          const startLabel = node('label', 'Start time'), start = field('Play start time', 'datetime-local');
+          const date = new Date(play.rr_startedat || NaN);
+          start.step = '0.001';
+          start.value = Number.isFinite(date.getTime()) ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 23) : '';
+          startLabel.append(start);
+          const durationLabel = node('label', 'Duration (minutes)'), duration = field('Play duration (minutes)', 'number');
+          const originalDuration = play.rr_durationmins ?? '';
+          duration.value = originalDuration;
+          duration.min = 0; duration.max = 1440; duration.step = '0.01'; durationLabel.append(duration);
+          record.append(startLabel, durationLabel, node('small', 'End time is recalculated from the start and duration.'), node('h3', 'Players'));
+          const checks = [];
+          for (const person of people.values()) {
+            const label = node('label', null, 'play-player'), check = node('input');
+            check.type = 'checkbox'; check.checked = ids.some(id => equal(id, person.id));
+            check.setAttribute('aria-label', 'Played: ' + person.name); checks.push({ id: person.id, check });
+            label.append(check, node('span', person.name)); record.append(label);
+          }
+          if (!people.size) record.append(node('p', 'No jam participants are available.'));
+          const status = node('p'); status.setAttribute('role', 'status');
+          if (invalidPlayers) {
+            status.textContent = 'This play has invalid or duplicate player records and cannot be edited here.';
+            status.className = 'notice error';
+          }
+          const save = button('Save play stats', async () => {
+            const startedAt = new Date(start.value);
+            if (!start.value || !Number.isFinite(startedAt.getTime())) {
+              status.textContent = 'Enter a valid start time.'; status.className = 'notice error'; return;
+            }
+            if (duration.value === '' || !Number.isFinite(Number(duration.value)) || Number(duration.value) < 0 || Number(duration.value) > 1440) {
+              status.textContent = 'Enter a duration between 0 and 1440 minutes.'; status.className = 'notice error'; return;
+            }
+            save.disabled = true;
+            const result = await command('editPlay', {
+              playId: play.rr_jamplayid, startedAt: startedAt.toISOString(), durationMinutes: duration.value,
+              expectedStartedAt: play.rr_startedat, expectedEndedAt: play.rr_endedat,
+              expectedDurationMinutes: originalDuration, expectedPlayerIds: ids,
+              playerIds: checks.filter(item => item.check.checked).map(item => item.id)
+            }, (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+            if (result) { dialog.close(); notice('Play stats saved.'); }
+            else save.disabled = false;
+          }, invalidPlayers);
+          record.append(status, save); dialog.append(record);
+        }
+        dialog.append(button('Close', () => dialog.close()));
+        dialog.showModal();
+      });
+    }
+    function renderSuggestions(j, parent) {
+      const s = section('Set list and volunteering', parent);
+      const canParticipate = canEdit && ((j.me && participationStatus(j.me) !== 'DroppedOut') || globalAdmin);
+      if (canParticipate) {
+        const actions = node('div', null, 'row'); actions.append(addSongLink(j), addFromLibraryLink(j)); s.append(actions);
+      }
+      if (!j.suggestions.length) {
+        s.append(node('p', 'No songs suggested yet.'));
+        return;
+      }
+      if (canEdit) s.append(node('p', 'Check a role to volunteer, or uncheck it to withdraw.'));
+      const suggestionIds = new Set(j.suggestions.map(entry => key(entry.rr_jamsuggestionid)));
+      const roleNames = roleColumns(data.slots.filter(slot => suggestionIds.has(key(slot._rr_suggestionid_value))));
+      const showTiming = Boolean(j.jam.rr_startedat);
+      const running = showTiming && !['Cancelled', 'Ended'].includes(j.jam.rr_jamstatus);
+      const { scroll, body, headings } = songTable(roleNames, 'Jam set list and role sign-ups', ['Notes', 'Chat'],
+        showTiming ? [...(running ? ['Start / Stop'] : []), 'Start time', 'Duration'] : []);
+      const sortKey = key(j.jam.rr_jamid);
+      let sort = songSort.get(sortKey);
+      if (!sort || sort.started !== showTiming) {
+        sort = { started: showTiming, column: showTiming ? 'Start time' : null, direction: -1 };
+        songSort.set(sortKey, sort);
+      }
+      const records = [];
+      j.suggestions.forEach((entry, index) => {
+        const song = data.songs.find(x => equal(x.rr_jamsongid, entry._rr_songid_value));
+        const songName = song?.rr_name || 'Song';
+        const row = node('tr'), title = node('th', (index + 1) + '. ' + songName);
+        const plays = j.plays.filter(play => equal(play._rr_suggestionid_value, entry.rr_jamsuggestionid));
+        const live = plays.find(play => !play.rr_endedat);
+        const completed = plays.filter(play => play.rr_endedat)
+          .sort((a, b) => Date.parse(b.rr_startedat) - Date.parse(a.rr_startedat));
+        const recent = live || completed[0];
+        const startTime = recent ? Date.parse(recent.rr_startedat) : NaN;
+        const values = {
+          'Start / Stop': j.admin && running ? (live ? 'Stop' : 'Start') : '',
+          'Start time': Number.isFinite(startTime) ? startTime : null,
+          Duration: () => live && Number.isFinite(startTime) ? Math.max(0, (Date.now() - startTime) / 60000) :
+            completed.length && completed[0].rr_durationmins != null ? Number(completed[0].rr_durationmins) : null,
+          Song: songName, Artist: song?.rr_artist || '', Notes: entry.rr_notes || '', Chat: 'Chat',
+          Details: (song ? 'Edit details' : '') + (j.admin && !live ? ' Remove' : '')
+        };
+        if (completed.length && !live) {
+          row.className = 'song-completed';
+          title.append(node('span', ' (completed)', 'visually-hidden'));
+        }
+        if (showTiming) {
+          const start = node('td'), duration = node('td');
+          start.append(node('span', recent ? formatDate(recent.rr_startedat) : '—'));
+          if (live) {
+            const elapsed = node('span');
+            const tick = () => {
+              const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(live.rr_startedat)) / 1000));
+              elapsed.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+            };
+            tick(); timer = setInterval(tick, 1000); duration.append(elapsed);
+          } else if (completed.length) {
+            duration.append(node('span', 'Played ' + completed.length + (completed.length === 1 ? ' time' : ' times') +
+              ' · ' + (completed[0].rr_durationmins ?? 'unknown') + ' min'));
+          } else duration.append(node('span', '—'));
+          if (completed.length) duration.append(node('br'), playStatsLink(j, entry, songName, completed));
+          if (running) {
+            const action = node('td');
+            if (j.admin) {
+              const blocked = !live && j.plays.some(play => !play.rr_endedat);
+              const control = button(live ? 'Stop' : 'Start', async () => {
+                control.disabled = true;
+                const result = live
+                  ? await command('endSong', { playId: live.rr_jamplayid })
+                  : await command('startSong', { suggestionId: entry.rr_jamsuggestionid });
+                if (!result) control.disabled = false;
+              }, blocked);
+              control.setAttribute('aria-label', (live ? 'Stop ' : 'Start ') + songName);
+              if (blocked) control.title = 'Stop the current song first.';
+              action.append(control);
+            } else action.append(node('span', '—'));
+            row.append(action);
+          }
+          row.append(start, duration);
+        }
+        title.scope = 'row';
+        if (song?.rr_link && /^https?:\/\//i.test(song.rr_link)) {
+          const a = node('a', 'Video'); a.href = song.rr_link; a.target = '_blank'; a.rel = 'noopener noreferrer'; title.append(node('br'), a);
+        }
+        row.append(title, node('td', song?.rr_artist || ''));
+        const slots = data.slots.filter(x => equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid));
+        for (const [roleKey] of roleNames) {
+          const cell = node('td');
+          const matching = slots.filter(slot => roleMatchesColumn(slot, roleKey, roleNames));
+          values[roleNames.get(roleKey)] = matching.map(slot => {
+            const names = data.volunteers.filter(v => equal(v._rr_slotid_value, slot.rr_jamslotid))
+              .map(v => v.rr_playername || 'Player').sort().join(', ');
+            return (roleKey === '__other__' ? (slot.rr_role || '') + ' ' : '') + names;
+          }).join(' ');
+          if (!matching.length) cell.append(node('span', '—'));
+          matching.forEach(slot => {
+            const block = node('div', null, 'role-slot');
+            const roleName = String(slot.rr_role || '').trim() || 'Unnamed role';
+            const duplicates = matching.filter(item => key(String(item.rr_role || '').trim()) === key(roleName));
+            const labelText = roleName + (duplicates.length > 1 ? ' ' + (duplicates.indexOf(slot) + 1) : '');
+            const volunteers = data.volunteers.filter(x => equal(x._rr_slotid_value, slot.rr_jamslotid));
+            const mine = volunteers.some(v => equal(v._rr_contactid_value, currentUser));
+            const check = node('input');
+            check.type = 'checkbox'; check.checked = mine;
+            check.disabled = !canEdit || !j.me || participationStatus(j.me) === 'DroppedOut';
+            check.setAttribute('aria-label', songName + ': ' + labelText);
+            check.addEventListener('change', async () => {
+              const checked = check.checked;
+              check.disabled = true;
+              const result = await command(checked ? 'volunteer' : 'withdraw', { slotId: slot.rr_jamslotid });
+              if (!result) { check.checked = mine; check.disabled = false; }
+            });
+            if (roleKey === '__other__') {
+              const label = node('label', null, 'extra-part'); label.append(check, node('span', labelText)); block.append(label);
+            } else block.append(check);
+            if (j.admin) {
+              block.append(rolePerformerPicker(j, slot, 'Select performer for ' + songName + ': ' + labelText, Boolean(live)));
+            }
+            const list = volunteerList(j, slot, songName, labelText);
+            if (volunteers.length) block.append(list);
+            cell.append(block);
+          });
+          row.append(cell);
+        }
+        row.append(notesCell(j, entry, songName));
+        const chat = node('td');
+        chat.append(actionLink('Chat', 'Open chat for ' + songName, () => focusSongChat(entry.rr_jamsuggestionid)));
+        row.append(chat);
+        const details = node('td');
+        if (song && canEdit) details.append(songDetailsEditor(song, { suggestionId: entry.rr_jamsuggestionid }));
+        if (j.admin) {
+          const remove = actionLink('Remove', 'Remove ' + songName, () => {
+            const dialog = createDialog('Remove ' + songName);
+            const label = node('label', 'Reason for removal (optional)'), reason = node('textarea');
+            reason.setAttribute('aria-label', 'Reason for removal (optional)'); reason.maxLength = 4000; label.append(reason);
+            const status = node('p'); status.setAttribute('role', 'status');
+            const actions = node('div', null, 'dialog-actions');
+            const confirm = button('Remove song', async () => {
+              confirm.disabled = true;
+              const result = await command('setSongRemoved', {
+                suggestionId: entry.rr_jamsuggestionid, removed: true, reason: reason.value
+              }, (text, error = false) => { status.textContent = text; status.className = error ? 'notice error' : 'notice'; });
+              if (result) { dialog.close(); notice('Song removed.'); }
+              else confirm.disabled = false;
+            });
+            actions.append(confirm, button('Cancel', () => dialog.close()));
+            dialog.append(label, status, actions); dialog.showModal();
+          });
+          if (live) { remove.setAttribute('aria-disabled', 'true'); remove.title = 'End the song before removing it.'; }
+          else details.append(node('br'), remove);
+        }
+        row.append(details); records.push({ row, values });
+      });
+      const sortableHeaders = [...headings.children].map(heading => {
+        const column = heading.textContent, control = node('button', column, 'sort-header');
+        control.type = 'button'; heading.replaceChildren(control);
+        control.addEventListener('click', () => {
+          if (sort.column === column) sort.direction *= -1;
+          else { sort.column = column; sort.direction = 1; }
+          drawRows();
+        });
+        return { heading, column };
+      });
+      function drawRows() {
+        for (const { heading, column } of sortableHeaders) {
+          if (column === sort.column) heading.setAttribute('aria-sort', sort.direction === 1 ? 'ascending' : 'descending');
+          else heading.removeAttribute('aria-sort');
+        }
+        const sorted = [...records];
+        if (sort.column) sorted.sort((a, b) => {
+          const value = record => {
+            const result = record.values[sort.column];
+            return typeof result === 'function' ? result() : result;
+          };
+          const x = value(a), y = value(b);
+          const empty = item => item == null || item === '' || (typeof item === 'number' && !Number.isFinite(item));
+          if (empty(x)) return empty(y) ? 0 : 1;
+          if (empty(y)) return -1;
+          return sort.direction * (typeof x === 'number' && typeof y === 'number' ? x - y :
+            String(x).localeCompare(String(y), undefined, { sensitivity: 'base', numeric: true }));
+        });
+        body.replaceChildren(...sorted.map(record => record.row));
+      }
+      drawRows();
+      s.append(scroll);
+    }
+    function volunteerList(j, slot, songName, labelText) {
+      const list = node('small', null, 'role-volunteers');
+      list.setAttribute('aria-label', labelText + ' volunteers for ' + songName);
+      const volunteers = data.volunteers.filter(item => equal(item._rr_slotid_value, slot.rr_jamslotid));
+      for (const v of volunteers) {
+        const participant = j.participants.find(p => equal(p._rr_contactid_value, v._rr_contactid_value));
+        const status = participationStatus(participant);
+        const selected = equal(v.rr_jamvolunteerid, slot._rr_selectedvolunteerid_value);
+        const css = status === 'DroppedOut' ? 'inactive' : status === 'Tentative' ? 'tentative' : selected ? 'selected' : '';
+        if (list.children.length) list.append(document.createTextNode(', '));
+        list.append(node('span', (v.rr_playername || 'Player') + (status === 'Tentative' ? ' (tentative)' :
+          status === 'DroppedOut' ? ' (dropped out)' : '') + (selected ? ' (selected)' : ''), css));
+      }
+      return list;
+    }
+    function renderRemovedSongs(j, parent) {
+      if (!j.removedSuggestions.length) return;
+      const s = section('Removed Songs', parent);
+      const roleNames = roleColumns();
+      const { scroll, body } = songTable(roleNames, 'Removed songs and role sign-ups', ['Removal reason', 'Notes']);
+      j.removedSuggestions.forEach(entry => {
+        const song = data.songs.find(item => equal(item.rr_jamsongid, entry._rr_songid_value));
+        const name = song?.rr_name || 'Song';
+        const row = node('tr'), title = node('th', name); title.scope = 'row';
+        row.append(title, node('td', song?.rr_artist || ''));
+        const slots = data.slots.filter(slot => equal(slot._rr_suggestionid_value, entry.rr_jamsuggestionid));
+        for (const [roleKey] of roleNames) {
+          const cell = node('td'), matching = slots.filter(slot => roleMatchesColumn(slot, roleKey, roleNames));
+          if (!matching.length) cell.append(node('span', '—'));
+          for (const slot of matching) {
+            const roleName = String(slot.rr_role || '').trim() || 'Unnamed role';
+            const duplicates = matching.filter(item => key(String(item.rr_role || '').trim()) === key(roleName));
+            const labelText = roleName + (duplicates.length > 1 ? ' ' + (duplicates.indexOf(slot) + 1) : '');
+            const group = node('div', null, 'role-slot'), names = volunteerList(j, slot, name, labelText);
+            if (roleKey === '__other__' || duplicates.length > 1) group.append(node('span', labelText));
+            if (names.children.length) group.append(names);
+            else group.append(node('span', '—'));
+            cell.append(group);
+          }
+          row.append(cell);
+        }
+        const reason = node('td'), notes = node('td');
+        reason.append(node('div', entry.rr_removalreason || '—', 'song-notes'));
+        notes.append(node('div', entry.rr_notes || '—', 'song-notes'));
+        row.append(reason, notes);
+        const details = node('td');
+        if (j.admin) details.append(actionLink('Unremove', 'Unremove ' + name, () =>
+            command('setSongRemoved', { suggestionId: entry.rr_jamsuggestionid, removed: false })));
+        row.append(details); body.append(row);
+      });
+      s.append(scroll);
+    }
+    function renderRecommendations(j, parent) {
+      const s = section('Suggested next songs', parent);
+      const people = j.participants.filter(p => participationStatus(p) === 'Going')
+        .map(p => key(p._rr_contactid_value));
+      const playerPlays = j.plays.map(p => ({
+        endedAt: p.rr_endedat, durationMinutes: p.rr_durationmins,
+        playerIds: data.playPlayers.filter(pp => equal(pp._rr_playid_value, p.rr_jamplayid)).map(pp => key(pp._rr_contactid_value))
+      }));
+      const candidates = j.suggestions.map(entry => {
+        const song = data.songs.find(x => equal(x.rr_jamsongid, entry._rr_songid_value));
+        const libraryRoles = data.songRoles.filter(x => equal(x._rr_songid_value, entry._rr_songid_value));
+        const roles = data.slots.filter(x => equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid)).map(slot => {
+          const matching = libraryRoles.filter(x => (x.rr_role || '').toLowerCase() === (slot.rr_role || '').toLowerCase());
+          return { name: slot.rr_role, playerIds: data.knowledge.filter(k => matching.some(r => equal(r.rr_jamsongroleid, k._rr_songroleid_value))).map(k => key(k._rr_contactid_value)) };
+        });
+        return { title: song?.rr_name || 'Song', roles };
+      });
+      const ranked = rankSongs(candidates, people, playerPlays);
+      if (!ranked.length) s.append(node('p', 'Suggest songs and record known roles to get recommendations.'));
+      for (const item of ranked) {
+        const names = item.players.map(id => j.participants.find(p => equal(p._rr_contactid_value, id))?.rr_playername || 'Player');
+        s.append(node('div', item.song.title + ' — ' + (item.uncovered.length ? 'Missing: ' + item.uncovered.join(', ') : 'Possible: ' + names.join(', '))));
+      }
+      s.append(node('small', 'Based on known roles and completed plays in this jam. Players still need to volunteer.'));
+      const stats = participation(people, playerPlays);
+      for (const p of j.participants.filter(item => participationStatus(item) === 'Going')) {
+        const value = stats.get(key(p._rr_contactid_value));
+        s.append(node('div', p.rr_playername + ': ' + value.songs + ' songs, ' + value.minutes.toFixed(2) + ' minutes; last played ' +
+          (value.lastPlayed === null ? 'not yet' : new Date(value.lastPlayed).toLocaleTimeString())));
+      }
+    }
+    function renderLibrary() {
+      content.append(node('h2', 'All songs'));
+      renderNav();
+      const s = section('Song library');
+      if (canEdit) s.append(addSongLink());
+      const search = field('Filter song library'); s.append(search);
+      if (canEdit) s.append(node('p', 'Check the parts you can play.'));
+      const roleNames = roleColumns(data.songRoles);
+      const { scroll, body } = songTable(roleNames, 'Song library and playable parts');
+      s.append(scroll);
+      function draw() {
+        body.replaceChildren();
+        const term = search.value.toLowerCase();
+        const songs = data.songs.filter(x => (x.rr_name + ' ' + (x.rr_artist || '')).toLowerCase().includes(term))
+          .sort((a, b) => a.rr_name.localeCompare(b.rr_name));
+        if (!songs.length) {
+          const row = node('tr'), cell = node('td', 'No matching songs.');
+          cell.setAttribute('colspan', String(roleNames.size + 3)); row.append(cell); body.append(row);
+        }
+        songs.forEach(song => {
+          const row = node('tr'), title = node('th', song.rr_name); title.scope = 'row';
+          row.append(title, node('td', song.rr_artist || ''));
+          for (const [roleKey] of roleNames) {
+            const cell = node('td');
+            const matching = data.songRoles.filter(role => equal(role._rr_songid_value, song.rr_jamsongid) &&
+              roleMatchesColumn(role, roleKey, roleNames));
+            if (!matching.length) cell.append(node('span', '—'));
+            matching.forEach(role => {
+              const check = node('input'); check.type = 'checkbox';
+              check.disabled = !canEdit;
+              const known = data.knowledge.some(k => equal(k._rr_contactid_value, currentUser) && equal(k._rr_songroleid_value, role.rr_jamsongroleid));
+              check.checked = known;
+              const duplicates = matching.filter(item => equal(item.rr_role, role.rr_role));
+              const labelText = role.rr_role + (duplicates.length > 1 ? ' ' + (duplicates.indexOf(role) + 1) : '');
+              check.setAttribute('aria-label', song.rr_name + ': ' + labelText);
+              check.addEventListener('change', async () => {
+                const checked = check.checked;
+                check.disabled = true;
+                const result = await command('knowledge', { songRoleId: role.rr_jamsongroleid, known: checked });
+                if (!result) { check.checked = known; check.disabled = false; }
+              });
+              if (roleKey === '__other__') {
+                const label = node('label', null, 'extra-part'); label.append(check, node('span', labelText)); cell.append(label);
+              } else cell.append(check);
+            });
+            row.append(cell);
+          }
+          const details = node('td'); if (canEdit) details.append(songDetailsEditor(song)); row.append(details);
+          body.append(row);
+        });
+      }
+      search.addEventListener('input', draw); draw();
+    }
+    function start() {
+      const deadline = Date.now() + 10000;
+      function waitForRuntime() {
+        if (typeof window.shell?.getTokenDeferred === 'function') {
+          refresh().then(() => notice('Ready.')).catch(error => { autoRefreshFailed = true; notice(error.message || 'Could not load jams.', true); });
+          setInterval(autoRefresh, 30000);
+          document.addEventListener?.('visibilitychange', () => { if (!document.hidden) autoRefresh(); });
+        } else if (Date.now() >= deadline) {
+          notice('The Power Pages security helper did not load. Refresh the page and check your sign-in.', true);
+        } else {
+          setTimeout(waitForRuntime, 100);
+        }
+      }
+      waitForRuntime();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  })();
+  </script>
+  {% else %}
+  <p><a href="/SignIn">Sign in</a> to access the jam organizer.</p>
+  {% endif %}
+</div>
+<script>
+(() => {
+  const configure = () => {
+    const anchors = [...document.querySelectorAll('header a, .navbar a, nav a')];
+    let headerNavigation = false;
+    for (const anchor of anchors) {
+      const title = anchor.querySelector?.('strong');
+      if (!title || title.textContent.trim() !== 'Random Rockers') continue;
+      const logo = anchor.querySelector('img, svg');
+      if (!logo || !title.parentElement || !anchor.parentElement) continue;
+      logo.classList.add('rr-brand-logo');
+      title.parentElement.classList.add('rr-brand-text');
+      anchor.setAttribute('aria-label', 'Random Rockers home');
+      const host = anchor.parentElement;
+      host.classList.add('rr-header-host');
+      anchor.classList.add('rr-header-brand');
+      if (!host.querySelector('.rr-header-nav')) {
+        const nav = document.createElement('nav'), jams = document.createElement('a'), songs = document.createElement('a');
+        nav.className = 'rr-header-nav'; nav.setAttribute('aria-label', 'Jam organizer navigation');
+        jams.href = '/'; jams.textContent = 'Jams';
+        songs.href = '/all-songs/'; songs.textContent = 'All songs';
+        nav.append(jams, songs); anchor.after(nav);
+      }
+      headerNavigation = true;
+      break;
+    }
+    const label = anchor => (anchor.textContent || '').replace(/\s+/g, ' ').trim();
+    const home = anchors.find(anchor => label(anchor) === 'Home');
+    for (const anchor of anchors) {
+      if (!['Pages', 'Contact us', '10011'].includes(label(anchor)) &&
+          !(headerNavigation && ['Home', 'Jams', 'All songs'].includes(label(anchor)) && anchor.closest('header, .navbar'))) continue;
+      const item = anchor.closest('li') || anchor.parentElement;
+      if (item) item.hidden = true;
+    }
+    if (!home || headerNavigation) return;
+    home.textContent = 'Jams';
+    home.setAttribute('aria-label', 'Jams');
+    home.href = '/';
+    const homeItem = home.closest('li');
+    const list = homeItem?.parentElement;
+    if (!list || [...list.querySelectorAll('a')].some(anchor => label(anchor) === 'All songs')) return;
+    const item = document.createElement('li');
+    if (homeItem.className) item.className = homeItem.className;
+    const songs = document.createElement('a');
+    songs.href = '/all-songs/';
+    songs.textContent = 'All songs';
+    songs.className = home.className;
+    item.append(songs);
+    homeItem.after(item);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configure, { once: true });
+  else configure();
+})();
+</script>

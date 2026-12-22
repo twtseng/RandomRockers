@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile Condition="'$(StrongNameKeyPath)' != ''">$(StrongNameKeyPath)</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Target Name="RequireStrongNameKey" BeforeTargets="CoreCompile">
+    <Error Condition="'$(StrongNameKeyPath)' == ''" Text="Set StrongNameKeyPath to the existing RandomRockersV2Plugin strong-name key outside the repository." />
+    <Error Condition="'$(StrongNameKeyPath)' != '' and !Exists('$(StrongNameKeyPath)')" Text="The file specified by StrongNameKeyPath does not exist." />
+  </Target>
+  <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.60" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

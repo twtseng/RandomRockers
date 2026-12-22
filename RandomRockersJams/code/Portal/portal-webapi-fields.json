@@ -1,0 +1,105 @@
+{
+  "rr_jam": [
+    "rr_jamid",
+    "rr_name",
+    "rr_plannedstart",
+    "rr_startedat",
+    "rr_jamstatus",
+    "rr_description"
+  ],
+  "rr_jamparticipant": [
+    "rr_jamparticipantid",
+    "rr_name",
+    "rr_playername",
+    "rr_isjamadmin",
+    "rr_participationstatus",
+    "rr_jamid",
+    "rr_contactid",
+    "_rr_jamid_value",
+    "_rr_contactid_value"
+  ],
+  "rr_jamsong": [
+    "rr_jamsongid",
+    "rr_name",
+    "rr_artist",
+    "rr_link",
+    "rr_durmins"
+  ],
+  "rr_jamsongrole": [
+    "rr_jamsongroleid",
+    "rr_name",
+    "rr_role",
+    "rr_songid",
+    "_rr_songid_value"
+  ],
+  "rr_jamknowledge": [
+    "rr_jamknowledgeid",
+    "rr_name",
+    "rr_contactid",
+    "rr_songroleid",
+    "_rr_contactid_value",
+    "_rr_songroleid_value"
+  ],
+  "rr_jamsuggestion": [
+    "rr_jamsuggestionid",
+    "rr_name",
+    "rr_playorder",
+    "rr_isremoved",
+    "rr_removalreason",
+    "rr_jamid",
+    "rr_songid",
+    "rr_proposedbyid",
+    "_rr_jamid_value",
+    "_rr_songid_value"
+  ],
+  "rr_jamslot": [
+    "rr_jamslotid",
+    "rr_name",
+    "rr_role",
+    "rr_suggestionid",
+    "rr_selectedvolunteerid",
+    "_rr_suggestionid_value",
+    "_rr_selectedvolunteerid_value"
+  ],
+  "rr_jamvolunteer": [
+    "rr_jamvolunteerid",
+    "rr_name",
+    "rr_playername",
+    "rr_slotid",
+    "rr_contactid",
+    "_rr_contactid_value",
+    "_rr_slotid_value"
+  ],
+  "rr_jamplay": [
+    "rr_jamplayid",
+    "rr_name",
+    "rr_startedat",
+    "rr_endedat",
+    "rr_durationmins",
+    "rr_durationadjusted",
+    "rr_jamid",
+    "rr_suggestionid",
+    "_rr_jamid_value",
+    "_rr_suggestionid_value"
+  ],
+  "rr_jamplayplayer": [
+    "rr_jamplayplayerid",
+    "rr_name",
+    "rr_playername",
+    "rr_playid",
+    "rr_contactid",
+    "_rr_playid_value",
+    "_rr_contactid_value"
+  ],
+  "rr_jamcommand": [
+    "rr_jamcommandid",
+    "rr_name",
+    "rr_action",
+    "rr_payload",
+    "rr_result",
+    "rr_contactid"
+  ],
+  "contact": [
+    "contactid"
+  ]
+}

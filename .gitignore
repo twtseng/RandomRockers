@@ -1,0 +1,33 @@
+# Private keys, credentials, and local account configuration
+private-keys/
+*.snk
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Personal data and local exports
+*.xlsx
+*.xls
+*.csv
+*.zip
+
+# Generated files
+**/bin/
+**/obj/
+**/node_modules/
+**/TestResults/
+.vs/
+*.binlog
+*.user
+*.suo
+*.log
+
+# Environment-specific exports and deployment scripts require review before publication
+/BankTransactions/solution/
+/BankTransactions/code/PowerPages/
+/RandomRockersJams/solution/
+/RandomRockersJams/code/deploy-*.ps1
+/CharityConcert/src/

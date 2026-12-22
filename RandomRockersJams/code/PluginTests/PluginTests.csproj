@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Plugins\JamOrganizer.Plugins.csproj" />
+    <Reference Include="Microsoft.Xrm.Sdk">
+      <HintPath>..\Plugins\bin\Release\net462\Microsoft.Xrm.Sdk.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

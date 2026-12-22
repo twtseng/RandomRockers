@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+*.binlog
+*.user
+*.suo
+*.log
+*.snk
+.env
+.env.*
