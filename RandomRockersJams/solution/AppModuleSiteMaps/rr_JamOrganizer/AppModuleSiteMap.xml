@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SiteMapUniqueName>rr_JamOrganizer</SiteMapUniqueName>
+  <EnableCollapsibleGroups>False</EnableCollapsibleGroups>
+  <ShowHome>True</ShowHome>
+  <ShowPinned>True</ShowPinned>
+  <ShowRecents>True</ShowRecents>
+  <SiteMap IntroducedVersion="7.0.0.0">
+    <Area Id="jam_area" ShowGroups="true">
+      <Titles>
+        <Title LCID="1033" Title="Jam Organizer" />
+      </Titles>
+      <Group Id="jam_sessions">
+        <Titles>
+          <Title LCID="1033" Title="Jams" />
+        </Titles>
+        <SubArea Id="jams" Entity="rr_jam" />
+        <SubArea Id="participants" Entity="rr_jamparticipant" />
+        <SubArea Id="suggestions" Entity="rr_jamsuggestion" />
+        <SubArea Id="slots" Entity="rr_jamslot" />
+        <SubArea Id="volunteers" Entity="rr_jamvolunteer" />
+        <SubArea Id="plays" Entity="rr_jamplay" />
+        <SubArea Id="playplayers" Entity="rr_jamplayplayer" />
+      </Group>
+      <Group Id="jam_library">
+        <Titles>
+          <Title LCID="1033" Title="Song Library" />
+        </Titles>
+        <SubArea Id="songs" Entity="rr_jamsong" />
+        <SubArea Id="songroles" Entity="rr_jamsongrole" />
+        <SubArea Id="knowledge" Entity="rr_jamknowledge" />
+      </Group>
+    </Area>
+  </SiteMap>
+  <LocalizedNames>
+    <LocalizedName description="JamOrganizer" languagecode="1033" />
+  </LocalizedNames>
+</AppModuleSiteMap>

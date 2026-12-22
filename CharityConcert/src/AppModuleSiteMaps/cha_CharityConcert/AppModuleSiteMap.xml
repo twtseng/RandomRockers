@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SiteMapUniqueName>cha_CharityConcert</SiteMapUniqueName>
+  <EnableCollapsibleGroups>True</EnableCollapsibleGroups>
+  <ShowHome>True</ShowHome>
+  <ShowPinned>True</ShowPinned>
+  <ShowRecents>True</ShowRecents>
+  <SiteMap IntroducedVersion="9.1.0.0">
+    <Area Id="charityconcert" ShowGroups="true">
+      <Titles>
+        <Title LCID="1033" Title="Charity Concert" />
+      </Titles>
+      <Group Id="concert">
+        <Titles>
+          <Title LCID="1033" Title="Concert" />
+        </Titles>
+        <SubArea Id="songvolunteering" Url="$webresource:cha_songvolunteering.html" Client="All" AvailableOffline="false">
+          <Titles><Title LCID="1033" Title="Song Volunteering" /></Titles>
+          <Privilege Entity="cha_rolevolunteer" Privilege="Create" />
+        </SubArea>
+        <SubArea Id="setlist" Url="$webresource:cha_setlist.html" Client="All" AvailableOffline="false">
+          <Titles><Title LCID="1033" Title="Concert Set List" /></Titles>
+          <Privilege Entity="cha_song" Privilege="Read" />
+        </SubArea>
+        <SubArea Id="songs" Entity="cha_song" Client="All" AvailableOffline="false" />
+        <SubArea Id="roles" Entity="cha_songrole" Client="All" AvailableOffline="false" />
+        <SubArea Id="volunteers" Entity="cha_rolevolunteer" Client="All" AvailableOffline="false" />
+        <SubArea Id="donations" Entity="cha_donation" Client="All" AvailableOffline="false" />
+      </Group>
+      <Group Id="administration">
+        <Titles>
+          <Title LCID="1033" Title="Administration" />
+        </Titles>
+        <SubArea Id="songadministration" Url="$webresource:cha_songadministration.html" Client="All" AvailableOffline="false">
+          <Titles><Title LCID="1033" Title="Song Administration" /></Titles>
+          <Privilege Entity="cha_songrole" Privilege="Write" />
+        </SubArea>
+        <SubArea Id="concerts" Entity="cha_concert" Client="All" AvailableOffline="false" />
+      </Group>
+    </Area>
+  </SiteMap>
+  <LocalizedNames>
+    <LocalizedName description="Charity Concert" languagecode="1033" />
+  </LocalizedNames>
+</AppModuleSiteMap>

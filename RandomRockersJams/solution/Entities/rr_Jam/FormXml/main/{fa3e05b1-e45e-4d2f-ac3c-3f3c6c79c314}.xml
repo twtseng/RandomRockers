@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{fa3e05b1-e45e-4d2f-ac3c-3f3c6c79c314}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{0496eb5a-2879-4538-bd84-ac7100389741}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{0f802b6c-10c3-4d70-85c5-25615ea52f31}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{e8c46c31-791d-4411-b751-87673687c78f}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="rr_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1515a844-d1f6-4339-b6b3-ddcf039cf112}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{5eda66e8-4a1e-41a5-8b39-adf8fa358698}">
+                        <labels>
+                          <label description="Planned Start" languagecode="1033" />
+                        </labels>
+                        <control id="rr_plannedstart" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="rr_plannedstart" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{47bd4c07-e1ab-4929-846a-4c1af0e7e4ef}">
+                        <labels>
+                          <label description="Started At" languagecode="1033" />
+                        </labels>
+                        <control id="rr_startedat" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="rr_startedat" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{67d6a7d5-11c5-491e-87d6-c1ac81cfcb1c}">
+                        <labels>
+                          <label description="Jam Status" languagecode="1033" />
+                        </labels>
+                        <control id="rr_jamstatus" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="rr_jamstatus" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="5630bcd4-e4a6-444b-873a-f93b3d3d4d90">
+  <content>{"anonymoususersrole":false,"authenticatedusersrole":false}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Administrators</name>
+  <powerpagecomponenttype>11</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

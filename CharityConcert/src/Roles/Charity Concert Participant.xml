@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{8b13ca70-48b9-4eba-9d4c-000000000080}" name="Charity Concert Participant" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <RolePrivileges>
+    <RolePrivilege name="prvReadcha_concert" level="Global" />
+    <RolePrivilege name="prvAppendTocha_concert" level="Global" />
+    <RolePrivilege name="prvCreatecha_song" level="Basic" />
+    <RolePrivilege name="prvReadcha_song" level="Global" />
+    <RolePrivilege name="prvWritecha_song" level="Basic" />
+    <RolePrivilege name="prvDeletecha_song" level="Basic" />
+    <RolePrivilege name="prvAppendcha_song" level="Basic" />
+    <RolePrivilege name="prvAppendTocha_song" level="Global" />
+    <RolePrivilege name="prvReadcha_songrole" level="Global" />
+    <RolePrivilege name="prvAppendTocha_songrole" level="Global" />
+    <RolePrivilege name="prvCreatecha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvReadcha_rolevolunteer" level="Global" />
+    <RolePrivilege name="prvDeletecha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvAppendcha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvCreatecha_donation" level="Basic" />
+    <RolePrivilege name="prvReadcha_donation" level="Basic" />
+    <RolePrivilege name="prvWritecha_donation" level="Basic" />
+    <RolePrivilege name="prvDeletecha_donation" level="Basic" />
+    <RolePrivilege name="prvAppendcha_donation" level="Basic" />
+    <RolePrivilege name="prvReadSystemUser" level="Global" />
+    <RolePrivilege name="prvAppendToSystemUser" level="Global" />
+    <RolePrivilege name="prvReadEnvironmentVariableDefinition" level="Global" />
+    <RolePrivilege name="prvReadEnvironmentVariableValue" level="Global" />
+  </RolePrivileges>
+</Role>

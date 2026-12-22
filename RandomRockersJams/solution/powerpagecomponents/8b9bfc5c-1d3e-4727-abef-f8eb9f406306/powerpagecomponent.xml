@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="8b9bfc5c-1d3e-4727-abef-f8eb9f406306">
+  <content>{"value":"rr_jamslotid,rr_name,rr_role,rr_suggestionid,rr_selectedvolunteerid,_rr_suggestionid_value,_rr_selectedvolunteerid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamslot/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

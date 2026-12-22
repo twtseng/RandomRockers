@@ -1,0 +1,604 @@
+<powerpagecomponent powerpagecomponentid="a6f8cc4f-02b0-48af-8d0c-608aad196ed6">
+  <content>{"copy":"&lt;style&gt;\r\n  .jam-app {\r\n    --jam-accent: #1d5b79;\r\n    --jam-border: #d7e0e6;\r\n    box-sizing: border-box;\r\n    width: min(100%, 68rem);\r\n    margin: 0 auto;\r\n    padding: clamp(.75rem, 3vw, 1.5rem);\r\n    color: #17252e;\r\n    font: 16px/1.5 Arial, sans-serif;\r\n  }\r\n  .jam-app *, .jam-app *::before, .jam-app *::after { box-sizing: border-box; }\r\n  .jam-app h1, .jam-app h2, .jam-app h3 { line-height: 1.25; margin: .75rem 0 .5rem; }\r\n  .jam-app h1 { font-size: clamp(1.5rem, 4vw, 2rem); }\r\n  .jam-app h2 { font-size: clamp(1.2rem, 3vw, 1.5rem); }\r\n  .jam-app section { margin: 1rem 0; padding: clamp(.75rem, 2.5vw, 1.25rem); border: 1px solid var(--jam-border); border-radius: .75rem; background: #fff; box-shadow: 0 2px 8px #1836480d; }\r\n  .jam-app button, .jam-app input, .jam-app select { min-height: 2.75rem; margin: .2rem; padding: .55rem .7rem; max-width: 100%; border: 1px solid #9aabb5; border-radius: .4rem; font: inherit; }\r\n  .jam-app button { cursor: pointer; background: var(--jam-accent); border-color: var(--jam-accent); color: #fff; font-weight: 600; }\r\n  .jam-app button:disabled { cursor: not-allowed; opacity: .55; }\r\n  .jam-app button:focus-visible, .jam-app input:focus-visible, .jam-app select:focus-visible, .jam-app a:focus-visible { outline: 3px solid #e7a12d; outline-offset: 2px; }\r\n  .jam-app input, .jam-app select { min-width: 0; background: #fff; color: inherit; }\r\n  .jam-app .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-width: 0; }\r\n  .jam-app .row &gt; input, .jam-app .row &gt; select { flex: 1 1 10rem; }\r\n  .jam-app .song { min-width: 0; border-top: 1px solid var(--jam-border); padding: .8rem 0; }\r\n  .jam-app .song &gt; * { max-width: 100%; overflow-wrap: anywhere; }\r\n  .jam-app .jam-link { display: block; padding: 1rem; border: 1px solid var(--jam-border); border-radius: .6rem; margin: .65rem 0; text-decoration: none; color: inherit; background: #fff; }\r\n  .jam-app .jam-link:hover, .jam-app .jam-link:focus { background: #f1f7fa; border-color: var(--jam-accent); }\r\n  .jam-app .jam-link strong, .jam-app .jam-link span, .jam-app .jam-link small { display: block; }\r\n  .jam-app .jam-nav { position: sticky; top: .25rem; z-index: 2; display: flex; gap: .5rem; margin: .75rem 0 1rem; padding: .45rem; border: 1px solid var(--jam-border); border-radius: .65rem; background: #f4f8fa; }\r\n  .jam-app .jam-nav a { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: .5rem .75rem; border-radius: .4rem; color: #15435b; font-weight: 700; text-decoration: none; }\r\n  .jam-app .jam-nav a:hover, .jam-app .jam-nav a:focus { background: #e2eef3; }\r\n  .jam-app .inactive { opacity: .55; text-decoration: line-through; }\r\n  .jam-app .tentative { color: #705600; }\r\n  .jam-app .notice { padding: .75rem; border-radius: .5rem; background: #eef4fa; overflow-wrap: anywhere; }\r\n  .jam-app .error { background: #fff0ef; color: #7a1717; }\r\n  .jam-app .selected { font-weight: bold; }\r\n  .jam-app small { color: #4a5b65; }\r\n  @media (max-width: 600px) {\r\n    .jam-app { padding: .65rem; }\r\n    .jam-app section { margin: .7rem 0; }\r\n    .jam-app .row { align-items: stretch; }\r\n    .jam-app .row &gt; input, .jam-app .row &gt; select { flex-basis: 100%; width: 100%; }\r\n    .jam-app .row &gt; button { flex: 1 1 auto; }\r\n    .jam-app .jam-link { padding: .9rem; }\r\n  }\r\n&lt;/style&gt;\r\n&lt;div class=\"jam-app\"&gt;\r\n  &lt;h1 id=\"jam-page-title\"&gt;Random Rockers Jams&lt;/h1&gt;\r\n  {% if user %}\r\n  &lt;div id=\"jam-app\" data-contact=\"{{ user.id }}\" data-global-admin=\"{% if user.roles contains 'Administrators' %}true{% else %}false{% endif %}\"&gt;\r\n    &lt;p id=\"jam-message\" class=\"notice\" role=\"status\"&gt;Loading jams...&lt;/p&gt;\r\n    &lt;div id=\"jam-content\"&gt;&lt;/div&gt;\r\n  &lt;/div&gt;\r\n  &lt;script&gt;\r\n'use strict';\r\n\r\nfunction participation(players, plays) {\r\n  const stats = new Map(players.map(id =&gt; [id, { minutes: 0, lastPlayed: null, songs: 0 }]));\r\n  for (const play of plays) {\r\n    if (!play.endedAt || !Number.isFinite(play.durationMinutes) || play.durationMinutes &lt; 0) continue;\r\n    const ended = Date.parse(play.endedAt);\r\n    if (!Number.isFinite(ended)) continue;\r\n    for (const id of new Set(play.playerIds)) {\r\n      const item = stats.get(id);\r\n      if (!item) continue;\r\n      item.minutes += play.durationMinutes;\r\n      item.songs += 1;\r\n      if (item.lastPlayed === null || ended &gt; item.lastPlayed) item.lastPlayed = ended;\r\n    }\r\n  }\r\n  return stats;\r\n}\r\n\r\nfunction comparePlayers(a, b, stats) {\r\n  const x = stats.get(a);\r\n  const y = stats.get(b);\r\n  return (x.songs === 0 ? 0 : 1) - (y.songs === 0 ? 0 : 1) ||\r\n    (x.lastPlayed ?? -Infinity) - (y.lastPlayed ?? -Infinity) ||\r\n    x.minutes - y.minutes;\r\n}\r\n\r\nfunction rankSongs(songs, playerIds, plays) {\r\n  const eligible = new Set(playerIds);\r\n  const stats = participation(playerIds, plays);\r\n  const ranked = songs.map(song =&gt; {\r\n    const selected = new Set();\r\n    const uncovered = song.roles.length ? [] : ['No roles defined'];\r\n    for (const role of song.roles) {\r\n      const candidates = [...new Set(role.playerIds)].filter(id =&gt; eligible.has(id));\r\n      candidates.sort((a, b) =&gt; comparePlayers(a, b, stats) ||\r\n        Number(selected.has(a)) - Number(selected.has(b)) ||\r\n        String(a).localeCompare(String(b)));\r\n      if (candidates.length) selected.add(candidates[0]);\r\n      else uncovered.push(role.name);\r\n    }\r\n    const players = [...selected].sort((a, b) =&gt; comparePlayers(a, b, stats));\r\n    return { song, players, uncovered, stats };\r\n  });\r\n  ranked.sort((a, b) =&gt; {\r\n    if (a.uncovered.length !== b.uncovered.length) return a.uncovered.length - b.uncovered.length;\r\n    for (let i = 0; i &lt; Math.min(a.players.length, b.players.length); i++) {\r\n      const difference = comparePlayers(a.players[i], b.players[i], stats);\r\n      if (difference) return difference;\r\n    }\r\n    return b.players.length - a.players.length || String(a.song.title).localeCompare(String(b.song.title));\r\n  });\r\n  return ranked;\r\n}\r\n\r\nfunction estimatedStarts(start, songs) {\r\n  let time = Date.parse(start);\r\n  return songs.map(song =&gt; {\r\n    const result = Number.isFinite(time) ? new Date(time).toISOString() : null;\r\n    if (!Number.isFinite(song.durationMinutes) || song.durationMinutes &lt; 0) time = NaN;\r\n    else time += song.durationMinutes * 60000;\r\n    return result;\r\n  });\r\n}\r\n\r\nif (typeof module !== 'undefined') module.exports = { participation, rankSongs, estimatedStarts };\r\n\r\n  &lt;/script&gt;\r\n  &lt;script&gt;\r\n  (() =&gt; {\r\n    'use strict';\r\n    const root = document.getElementById('jam-app');\r\n    const pageTitle = document.getElementById('jam-page-title');\r\n    const message = document.getElementById('jam-message');\r\n    const content = document.getElementById('jam-content');\r\n    const currentUser = root.dataset.contact.toLowerCase();\r\n    const globalAdmin = root.dataset.globalAdmin === 'true';\r\n    const sets = {\r\n      jams: 'rr_jams?$select=rr_jamid,rr_name,rr_plannedstart,rr_startedat,rr_jamstatus',\r\n      participants: 'rr_jamparticipants?$select=rr_jamparticipantid,rr_name,rr_playername,rr_isjamadmin,rr_participationstatus,_rr_jamid_value,_rr_contactid_value',\r\n      songs: 'rr_jamsongs?$select=rr_jamsongid,rr_name,rr_artist,rr_link,rr_durmins',\r\n      songRoles: 'rr_jamsongroles?$select=rr_jamsongroleid,rr_role,_rr_songid_value',\r\n      knowledge: 'rr_jamknowledges?$select=rr_jamknowledgeid,_rr_contactid_value,_rr_songroleid_value',\r\n      suggestions: 'rr_jamsuggestions?$select=rr_jamsuggestionid,rr_playorder,_rr_jamid_value,_rr_songid_value',\r\n      slots: 'rr_jamslots?$select=rr_jamslotid,rr_role,_rr_suggestionid_value,_rr_selectedvolunteerid_value',\r\n      volunteers: 'rr_jamvolunteers?$select=rr_jamvolunteerid,rr_playername,_rr_contactid_value,_rr_slotid_value',\r\n      plays: 'rr_jamplaies?$select=rr_jamplayid,rr_name,rr_startedat,rr_endedat,rr_durationmins,rr_durationadjusted,_rr_jamid_value',\r\n      playPlayers: 'rr_jamplayplayers?$select=rr_jamplayplayerid,_rr_playid_value,_rr_contactid_value'\r\n    };\r\n    let data = {}, selectedJam = null, busy = false, timer = null;\r\n    const routePath = () =&gt; (window.location?.pathname || '/jam-preview').replace(/\\/+$/, '').toLowerCase() || '/';\r\n    const routeJam = () =&gt; {\r\n      const match = /[?&amp;]jamId=([^&amp;]*)/.exec(window.location?.search || '');\r\n      try { return match ? decodeURIComponent(match[1].replace(/\\+/g, ' ')) : null; } catch (_) { return null; }\r\n    };\r\n    const key = value =&gt; String(value || '').toLowerCase();\r\n    const equal = (a, b) =&gt; key(a) === key(b);\r\n    const participationStatus = participant =&gt; participant?.rr_participationstatus || 'Going';\r\n    const node = (tag, text, cls) =&gt; {\r\n      const e = document.createElement(tag);\r\n      if (text !== undefined &amp;&amp; text !== null) e.textContent = text;\r\n      if (cls) e.className = cls;\r\n      return e;\r\n    };\r\n    const formatDate = value =&gt; value ? new Date(value).toLocaleString() : 'Not scheduled';\r\n    function notice(text, error = false) { message.textContent = text; message.className = error ? 'notice error' : 'notice'; }\r\n    async function token() {\r\n      return new Promise((resolve, reject) =&gt; window.shell.getTokenDeferred().done(resolve).fail(reject));\r\n    }\r\n    async function api(path, options = {}) {\r\n      const headers = { Accept: 'application/json', '__RequestVerificationToken': await token(), ...options.headers };\r\n      const response = await fetch(path.startsWith('/') ? path : '/_api/' + path, { ...options, headers, credentials: 'same-origin' });\r\n      if (!response.ok) {\r\n        let error = 'Request failed (' + response.status + ').', code;\r\n        try {\r\n          const body = await response.json();\r\n          error = body.error?.message || error;\r\n          if (/^[\\w-]{1,40}$/.test(body.error?.code || '')) code = body.error.code;\r\n        } catch (_) {}\r\n        throw Object.assign(new Error(error), { status: response.status, code });\r\n      }\r\n      return response;\r\n    }\r\n    async function rows(path) {\r\n      const result = [];\r\n      const table = path.split('?')[0], visited = new Set();\r\n      let cursor = '';\r\n      do {\r\n        const url = '/_api/serverlogics/jam-live-read?table=' + encodeURIComponent(table) +\r\n          (cursor ? '&amp;cursor=' + encodeURIComponent(cursor) : '');\r\n        const envelope = await (await api(url)).json();\r\n        const page = typeof envelope.data === 'string' ? JSON.parse(envelope.data) : envelope.data;\r\n        if (!envelope.success || !page || page.error || !Array.isArray(page.value))\r\n          throw Object.assign(new Error('Data read failed.'), { status: Number.isInteger(page?.status) ? page.status : 500 });\r\n        result.push(...page.value);\r\n        cursor = page.next || '';\r\n        if (cursor &amp;&amp; visited.has(cursor)) throw new Error('Invalid continuation.');\r\n        if (cursor) visited.add(cursor);\r\n      } while (cursor);\r\n      return result;\r\n    }\r\n    async function command(action, payload) {\r\n      if (busy) return;\r\n      busy = true;\r\n      try {\r\n        notice('Saving...');\r\n        const response = await api('rr_jamcommands', {\r\n          method: 'POST', headers: { 'Content-Type': 'application/json' },\r\n          body: JSON.stringify({ rr_name: 'Jam portal action', rr_action: action, rr_payload: JSON.stringify(payload) })\r\n        });\r\n        const id = response.headers.get('entityid');\r\n        if (!id) throw new Error('The action was submitted, but its result could not be read. Refresh before retrying.');\r\n        const result = await (await api('rr_jamcommands(' + id + ')?$select=rr_result')).json();\r\n        await refresh();\r\n        notice('Saved.');\r\n        return JSON.parse(result.rr_result);\r\n      } catch (error) {\r\n        let detail = '';\r\n        if (error.code === '90040106' || /associate or disassociate table contact to rr_jamcommand/i.test(error.message || '')) {\r\n          try {\r\n            const self = await (await api('contacts(' + currentUser + ')?$select=contactid')).json();\r\n            detail = equal(self.contactid, currentUser) ? ' Your signed-in contact is readable.' : ' Your signed-in contact was not returned.';\r\n          } catch (check) {\r\n            detail = ' Signed-in contact read failed' + (Number.isInteger(check?.status) ? ' (HTTP ' + check.status + ')' : '') + '.';\r\n          }\r\n        }\r\n        notice((error.message || 'The action failed.') + detail, true);\r\n      }\r\n      finally { busy = false; }\r\n    }\r\n    function button(label, action, disabled = false) {\r\n      const b = node('button', label); b.type = 'button'; b.disabled = disabled;\r\n      b.addEventListener('click', action); return b;\r\n    }\r\n    function field(placeholder, type = 'text') {\r\n      const i = node('input'); i.placeholder = placeholder; i.setAttribute('aria-label', placeholder); i.type = type; return i;\r\n    }\r\n    function section(title) {\r\n      const s = node('section'); s.append(node('h2', title)); content.append(s); return s;\r\n    }\r\n    function option(select, value, text) {\r\n      const o = node('option', text); o.value = value; select.append(o);\r\n    }\r\n    function jamData() {\r\n      const jam = data.jams.find(x =&gt; equal(x.rr_jamid, selectedJam));\r\n      const participants = data.participants.filter(x =&gt; equal(x._rr_jamid_value, selectedJam));\r\n      const me = participants.find(x =&gt; equal(x._rr_contactid_value, currentUser));\r\n      const admin = globalAdmin || Boolean(me?.rr_isjamadmin);\r\n      const suggestions = data.suggestions.filter(x =&gt; equal(x._rr_jamid_value, selectedJam))\r\n        .sort((a, b) =&gt; (a.rr_playorder || 0) - (b.rr_playorder || 0));\r\n      const plays = data.plays.filter(x =&gt; equal(x._rr_jamid_value, selectedJam));\r\n      return { jam, participants, me, admin, suggestions, plays };\r\n    }\r\n    async function refresh() {\r\n      const names = Object.keys(sets);\r\n      const results = await Promise.allSettled(names.map(name =&gt; rows(sets[name])));\r\n      const failures = results.flatMap((result, i) =&gt; {\r\n        if (result.status === 'fulfilled') return [];\r\n        const error = result.reason;\r\n        const detail = Number.isInteger(error?.status) ? 'HTTP ' + error.status +\r\n          (error.code ? ', code ' + error.code : '') : 'network or security-token error';\r\n        return [sets[names[i]].split('?')[0] + ' (' + detail + ')'];\r\n      });\r\n      if (failures.length) throw new Error('Could not load: ' + failures.join('; '));\r\n      data = Object.fromEntries(names.map((name, i) =&gt; [name, results[i].value]));\r\n      data.jams.sort((a, b) =&gt; (Date.parse(b.rr_plannedstart) || 0) - (Date.parse(a.rr_plannedstart) || 0));\r\n      if (routePath() === '/jam-edit') selectedJam = routeJam();\r\n      else if (!data.jams.some(x =&gt; equal(x.rr_jamid, selectedJam))) selectedJam = data.jams[0]?.rr_jamid || null;\r\n      render();\r\n    }\r\n    function render() {\r\n      if (timer) clearInterval(timer);\r\n      content.replaceChildren();\r\n      if (pageTitle) pageTitle.textContent = routePath() === '/all-songs' ? 'All songs' :\r\n        routePath() === '/jam-edit' ? 'Jam details' : 'Random Rockers Jams';\r\n      if (routePath() === '/all-songs') { renderLibrary(); return; }\r\n      if (routePath() === '/jam-edit') { renderJamDetail(); return; }\r\n      renderJamList();\r\n    }\r\n    function renderNav() {\r\n      const nav = node('nav', null, 'jam-nav');\r\n      nav.setAttribute('aria-label', 'Jam organizer navigation');\r\n      const jams = node('a', 'Jams'); jams.href = '/';\r\n      const songs = node('a', 'All songs'); songs.href = '/all-songs/';\r\n      nav.append(jams, songs);\r\n      content.append(nav);\r\n    }\r\n    function renderJamList() {\r\n      renderNav();\r\n      const picker = section('Jams');\r\n      if (globalAdmin) {\r\n        const row = node('div', null, 'row'), name = field('Jam name'), start = field('Planned start', 'datetime-local');\r\n        row.append(name, start, button('Create jam', () =&gt; {\r\n          if (!name.value.trim() || !start.value) return notice('Enter a jam name and planned start.', true);\r\n          command('createJam', { name: name.value, plannedStart: new Date(start.value).toISOString() });\r\n        }));\r\n        picker.append(row);\r\n      }\r\n      if (!data.jams.length) { picker.append(node('p', 'No jams have been created yet.')); return; }\r\n      data.jams.forEach(jam =&gt; {\r\n        const participants = data.participants.filter(p =&gt; equal(p._rr_jamid_value, jam.rr_jamid));\r\n        const going = participants.filter(p =&gt; participationStatus(p) === 'Going').length;\r\n        const tentative = participants.filter(p =&gt; participationStatus(p) === 'Tentative').length;\r\n        const link = node('a', null, 'jam-link');\r\n        link.href = '/jam-edit/?jamId=' + encodeURIComponent(jam.rr_jamid);\r\n        link.append(node('strong', jam.rr_name), node('span', ' — ' + formatDate(jam.rr_plannedstart)));\r\n        link.append(node('small', ' · ' + (jam.rr_startedat ? 'Started' : 'Not started') +\r\n          ' · ' + going + ' going · ' + tentative + ' tentative'));\r\n        picker.append(link);\r\n      });\r\n    }\r\n    function renderJamDetail() {\r\n      renderNav();\r\n      const j = jamData();\r\n      if (!j.jam) {\r\n        const s = section('Jam not found'); s.append(node('p', 'This jam is unavailable.'));\r\n        const back = node('a', 'Back to jams'); back.href = '/'; s.append(back);\r\n        return;\r\n      }\r\n      content.append(node('h2', j.jam.rr_name));\r\n      const overview = section('Jam details');\r\n      overview.append(node('p', formatDate(j.jam.rr_plannedstart)));\r\n      const participation = node('label'), status = node('select');\r\n      status.setAttribute('aria-label', 'Participation status');\r\n      option(status, '', 'Not participating');\r\n      option(status, 'Going', 'Going');\r\n      option(status, 'Tentative', 'Tentative');\r\n      if (j.me) option(status, 'DroppedOut', 'Dropped out');\r\n      const previousStatus = j.me ? participationStatus(j.me) : '';\r\n      status.value = previousStatus;\r\n      status.addEventListener('change', async () =&gt; {\r\n        const selected = status.value;\r\n        if (!selected &amp;&amp; !j.me) return;\r\n        const result = await command('setParticipationStatus', {\r\n          jamId: selectedJam, status: selected || 'DroppedOut'\r\n        });\r\n        if (!result) status.value = previousStatus;\r\n      });\r\n      participation.append(document.createTextNode('Participation: '), status);\r\n      overview.append(participation);\r\n      if (j.admin &amp;&amp; !j.jam.rr_startedat) overview.append(button('Start jam', () =&gt; command('startJam', { jamId: selectedJam })));\r\n      overview.append(node('p', j.jam.rr_startedat ? 'Jam started: ' + formatDate(j.jam.rr_startedat) : 'Jam has not started.'));\r\n      renderParticipants(j);\r\n      renderSuggestions(j);\r\n      renderRecommendations(j);\r\n      renderPlays(j);\r\n    }\r\n    function renderParticipants(j) {\r\n      const s = section('Participants');\r\n      if (!j.participants.length) { s.append(node('p', 'No participants yet.')); return; }\r\n      for (const status of ['Going', 'Tentative', 'DroppedOut']) {\r\n        const group = node('div'), label = status === 'DroppedOut' ? 'Dropped out' : status;\r\n        group.append(node('h3', label));\r\n        const people = j.participants.filter(p =&gt; participationStatus(p) === status);\r\n        if (!people.length) group.append(node('p', 'None'));\r\n        for (const p of people) {\r\n          const row = node('div', null, 'row');\r\n          if (status === 'DroppedOut') row.className = 'row inactive';\r\n          if (status === 'Tentative') row.className = 'row tentative';\r\n          row.append(node('span', p.rr_playername + (p.rr_isjamadmin ? ' (jam admin)' : '')));\r\n          if (globalAdmin) row.append(button(p.rr_isjamadmin ? 'Remove admin' : 'Make admin',\r\n            () =&gt; command('setJamAdmin', { participantId: p.rr_jamparticipantid, isAdmin: !p.rr_isjamadmin })));\r\n          group.append(row);\r\n        }\r\n        s.append(group);\r\n      }\r\n    }\r\n    function renderSuggestions(j) {\r\n      const s = section('Set list and volunteering');\r\n      const canParticipate = (j.me &amp;&amp; participationStatus(j.me) !== 'DroppedOut') || globalAdmin;\r\n      if (canParticipate) {\r\n        const row = node('div', null, 'row'), search = field('Find a song'), choices = node('select');\r\n        choices.setAttribute('aria-label', 'Song to suggest');\r\n        function update() {\r\n          choices.replaceChildren();\r\n          const term = search.value.toLowerCase();\r\n          data.songs.filter(x =&gt; (x.rr_name + ' ' + (x.rr_artist || '')).toLowerCase().includes(term))\r\n            .sort((a, b) =&gt; a.rr_name.localeCompare(b.rr_name))\r\n            .forEach(x =&gt; option(choices, x.rr_jamsongid, x.rr_name + (x.rr_artist ? ' — ' + x.rr_artist : '')));\r\n        }\r\n        search.addEventListener('input', update); update();\r\n        row.append(search, choices, button('Suggest song', () =&gt; {\r\n          if (choices.value) command('suggest', { jamId: selectedJam, songId: choices.value });\r\n        }, !data.songs.length));\r\n        s.append(row);\r\n        const idea = node('div', null, 'row'), title = field('New song idea'), artist = field('Artist'),\r\n          link = field('Video URL', 'url'), duration = field('Minutes', 'number'), roles = field('Parts, comma separated');\r\n        duration.min = 0; duration.max = 1440; duration.step = '0.01';\r\n        idea.append(title, artist, link, duration, roles, button('Add new idea', () =&gt; {\r\n          if (!title.value.trim()) return notice('Enter a song title.', true);\r\n          command('suggestNewSong', { jamId: selectedJam, title: title.value, artist: artist.value,\r\n            link: link.value, durationMinutes: duration.value, roles: roles.value });\r\n        }));\r\n        s.append(idea);\r\n      }\r\n      const estimates = estimatedStarts(j.jam.rr_plannedstart, j.suggestions.map(x =&gt; ({\r\n        durationMinutes: data.songs.find(y =&gt; equal(y.rr_jamsongid, x._rr_songid_value))?.rr_durmins\r\n      })));\r\n      j.suggestions.forEach((entry, index) =&gt; {\r\n        const song = data.songs.find(x =&gt; equal(x.rr_jamsongid, entry._rr_songid_value));\r\n        const card = node('div', null, 'song');\r\n        card.append(node('h3', (index + 1) + '. ' + (song?.rr_name || 'Song') + (song?.rr_artist ? ' — ' + song.rr_artist : '')));\r\n        card.append(node('p', 'Estimated start: ' + (estimates[index] ? formatDate(estimates[index]) : 'unknown') +\r\n          ' · Duration: ' + (song?.rr_durmins ?? 'unknown') + ' min'));\r\n        if (song?.rr_link &amp;&amp; /^https?:\\/\\//i.test(song.rr_link)) {\r\n          const a = node('a', 'Video'); a.href = song.rr_link; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.append(a);\r\n        }\r\n        if (j.admin) {\r\n          card.append(button('↑', () =&gt; command('reorder', { suggestionId: entry.rr_jamsuggestionid, direction: 'up' }), index === 0),\r\n            button('↓', () =&gt; command('reorder', { suggestionId: entry.rr_jamsuggestionid, direction: 'down' }), index === j.suggestions.length - 1),\r\n            button('Start song', () =&gt; command('startSong', { suggestionId: entry.rr_jamsuggestionid }), !j.jam.rr_startedat || j.plays.some(p =&gt; !p.rr_endedat)));\r\n        }\r\n        const slots = data.slots.filter(x =&gt; equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid));\r\n        if (!slots.length) card.append(node('p', 'No roles defined for this song.'));\r\n        for (const slot of slots) {\r\n          const row = node('div', null, 'row');\r\n          const volunteers = data.volunteers.filter(x =&gt; equal(x._rr_slotid_value, slot.rr_jamslotid));\r\n          row.append(node('strong', slot.rr_role + ':'));\r\n          for (const v of volunteers) {\r\n            const participant = j.participants.find(p =&gt; equal(p._rr_contactid_value, v._rr_contactid_value));\r\n            const status = participationStatus(participant);\r\n            const css = status === 'DroppedOut' ? 'inactive' : status === 'Tentative' ? 'tentative' :\r\n              equal(v.rr_jamvolunteerid, slot._rr_selectedvolunteerid_value) ? 'selected' : '';\r\n            row.append(node('span', v.rr_playername + (status === 'Tentative' ? ' (tentative)' :\r\n              status === 'DroppedOut' ? ' (dropped out)' : ''), css));\r\n          }\r\n          if (!volunteers.length) row.append(node('small', 'No volunteers'));\r\n          const mine = volunteers.some(v =&gt; equal(v._rr_contactid_value, currentUser));\r\n          if (j.me &amp;&amp; participationStatus(j.me) !== 'DroppedOut')\r\n            row.append(button(mine ? 'Withdraw' : 'Volunteer', () =&gt; command(mine ? 'withdraw' : 'volunteer', { slotId: slot.rr_jamslotid })));\r\n          if (j.admin) {\r\n            const pick = node('select'); pick.setAttribute('aria-label', 'Select performer for ' + slot.rr_role);\r\n            option(pick, '', 'Not selected');\r\n            volunteers.filter(v =&gt; {\r\n              const participant = j.participants.find(p =&gt; equal(p._rr_contactid_value, v._rr_contactid_value));\r\n              return participationStatus(participant) === 'Going';\r\n            }).forEach(v =&gt; option(pick, v.rr_jamvolunteerid, v.rr_playername));\r\n            pick.value = slot._rr_selectedvolunteerid_value || '';\r\n            pick.addEventListener('change', () =&gt; command('assign', { slotId: slot.rr_jamslotid, volunteerId: pick.value }));\r\n            row.append(pick, button('Remove role', () =&gt; command('deleteSlot', { slotId: slot.rr_jamslotid }), volunteers.length &gt; 0));\r\n          }\r\n          card.append(row);\r\n        }\r\n        if (canParticipate) {\r\n          const name = field('New role');\r\n          card.append(name, button('Add role', () =&gt; {\r\n            if (name.value.trim()) command('addSlot', { suggestionId: entry.rr_jamsuggestionid, role: name.value });\r\n          }));\r\n        }\r\n        s.append(card);\r\n      });\r\n    }\r\n    function renderRecommendations(j) {\r\n      const s = section('Suggested next songs');\r\n      const people = j.participants.filter(p =&gt; participationStatus(p) === 'Going')\r\n        .map(p =&gt; key(p._rr_contactid_value));\r\n      const playerPlays = j.plays.map(p =&gt; ({\r\n        endedAt: p.rr_endedat, durationMinutes: p.rr_durationmins,\r\n        playerIds: data.playPlayers.filter(pp =&gt; equal(pp._rr_playid_value, p.rr_jamplayid)).map(pp =&gt; key(pp._rr_contactid_value))\r\n      }));\r\n      const candidates = j.suggestions.map(entry =&gt; {\r\n        const song = data.songs.find(x =&gt; equal(x.rr_jamsongid, entry._rr_songid_value));\r\n        const libraryRoles = data.songRoles.filter(x =&gt; equal(x._rr_songid_value, entry._rr_songid_value));\r\n        const roles = data.slots.filter(x =&gt; equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid)).map(slot =&gt; {\r\n          const matching = libraryRoles.filter(x =&gt; (x.rr_role || '').toLowerCase() === (slot.rr_role || '').toLowerCase());\r\n          return { name: slot.rr_role, playerIds: data.knowledge.filter(k =&gt; matching.some(r =&gt; equal(r.rr_jamsongroleid, k._rr_songroleid_value))).map(k =&gt; key(k._rr_contactid_value)) };\r\n        });\r\n        return { title: song?.rr_name || 'Song', roles };\r\n      });\r\n      const ranked = rankSongs(candidates, people, playerPlays);\r\n      if (!ranked.length) s.append(node('p', 'Suggest songs and record known roles to get recommendations.'));\r\n      for (const item of ranked) {\r\n        const names = item.players.map(id =&gt; j.participants.find(p =&gt; equal(p._rr_contactid_value, id))?.rr_playername || 'Player');\r\n        s.append(node('div', item.song.title + ' — ' + (item.uncovered.length ? 'Missing: ' + item.uncovered.join(', ') : 'Possible: ' + names.join(', '))));\r\n      }\r\n      s.append(node('small', 'Based on known roles and completed plays in this jam. Players still need to volunteer.'));\r\n      const stats = participation(people, playerPlays);\r\n      for (const p of j.participants.filter(item =&gt; participationStatus(item) === 'Going')) {\r\n        const value = stats.get(key(p._rr_contactid_value));\r\n        s.append(node('div', p.rr_playername + ': ' + value.songs + ' songs, ' + value.minutes.toFixed(2) + ' minutes; last played ' +\r\n          (value.lastPlayed === null ? 'not yet' : new Date(value.lastPlayed).toLocaleTimeString())));\r\n      }\r\n    }\r\n    function renderLibrary() {\r\n      content.append(node('h2', 'All songs'));\r\n      renderNav();\r\n      const s = section('Song library');\r\n      const row = node('div', null, 'row'), title = field('Song title'), artist = field('Artist'), link = field('Video URL', 'url'),\r\n        duration = field('Minutes', 'number'), roles = field('Parts, comma separated');\r\n      duration.min = 0; duration.max = 1440; duration.step = '0.01';\r\n      row.append(title, artist, link, duration, roles, button('Add to All songs', () =&gt; {\r\n        if (!title.value.trim()) return notice('Enter a song title.', true);\r\n        const duplicate = data.songs.find(song =&gt; (song.rr_name || '').trim().toLowerCase() === title.value.trim().toLowerCase() &amp;&amp;\r\n          (song.rr_artist || '').trim().toLowerCase() === artist.value.trim().toLowerCase());\r\n        if (duplicate) return notice('That song is already in All songs. Select it from the jam page instead.', true);\r\n        command('addSong', { title: title.value, artist: artist.value, link: link.value,\r\n          durationMinutes: duration.value, roles: roles.value });\r\n      }));\r\n      s.append(row);\r\n      const search = field('Filter song library'); s.append(search);\r\n      const list = node('div'); s.append(list);\r\n      function draw() {\r\n        list.replaceChildren();\r\n        const term = search.value.toLowerCase();\r\n        data.songs.filter(x =&gt; (x.rr_name + ' ' + (x.rr_artist || '')).toLowerCase().includes(term))\r\n          .sort((a, b) =&gt; a.rr_name.localeCompare(b.rr_name)).forEach(song =&gt; {\r\n            const row = node('div', null, 'song'); row.append(node('strong', song.rr_name + (song.rr_artist ? ' — ' + song.rr_artist : '')));\r\n            data.songRoles.filter(r =&gt; equal(r._rr_songid_value, song.rr_jamsongid)).forEach(role =&gt; {\r\n              const label = node('label'), check = node('input'); check.type = 'checkbox';\r\n              check.checked = data.knowledge.some(k =&gt; equal(k._rr_contactid_value, currentUser) &amp;&amp; equal(k._rr_songroleid_value, role.rr_jamsongroleid));\r\n              check.addEventListener('change', () =&gt; command('knowledge', { songRoleId: role.rr_jamsongroleid, known: check.checked }));\r\n              label.append(check, document.createTextNode('I know ' + role.rr_role)); row.append(label);\r\n            });\r\n            const addRole = field('Add a part');\r\n            row.append(addRole, button('Add part', () =&gt; {\r\n              if (addRole.value.trim()) command('addSongRole', { songId: song.rr_jamsongid, role: addRole.value });\r\n            }));\r\n            list.append(row);\r\n          });\r\n      }\r\n      search.addEventListener('input', draw); draw();\r\n    }\r\n    function renderPlays(j) {\r\n      const s = section('Song history');\r\n      const live = j.plays.find(p =&gt; !p.rr_endedat);\r\n      if (live) {\r\n        const line = node('p'), tick = () =&gt; {\r\n          const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(live.rr_startedat)) / 1000));\r\n          line.textContent = 'Playing: ' + live.rr_name + ' — ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');\r\n        };\r\n        tick(); timer = setInterval(tick, 1000); s.append(line);\r\n        if (j.admin) s.append(button('End song', () =&gt; command('endSong', { playId: live.rr_jamplayid })));\r\n      }\r\n      j.plays.filter(p =&gt; p.rr_endedat).sort((a, b) =&gt; Date.parse(b.rr_endedat) - Date.parse(a.rr_endedat)).forEach(p =&gt; {\r\n        const row = node('div', null, 'row');\r\n        row.append(node('span', p.rr_name + ' — ' + p.rr_durationmins + ' min' + (p.rr_durationadjusted ? ' (adjusted)' : '')));\r\n        if (j.admin) {\r\n          const duration = field('Duration in minutes', 'number'); duration.value = p.rr_durationmins; duration.min = 0; duration.max = 1440; duration.step = '0.01';\r\n          row.append(duration, button('Save duration', () =&gt; command('duration', { playId: p.rr_jamplayid, durationMinutes: duration.value })));\r\n        }\r\n        s.append(row);\r\n      });\r\n    }\r\n    function start() {\r\n      const deadline = Date.now() + 10000;\r\n      function waitForRuntime() {\r\n        if (typeof window.shell?.getTokenDeferred === 'function') {\r\n          refresh().then(() =&gt; notice('Ready.')).catch(error =&gt; notice(error.message || 'Could not load jams.', true));\r\n        } else if (Date.now() &gt;= deadline) {\r\n          notice('The Power Pages security helper did not load. Refresh the page and check your sign-in.', true);\r\n        } else {\r\n          setTimeout(waitForRuntime, 100);\r\n        }\r\n      }\r\n      waitForRuntime();\r\n    }\r\n    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });\r\n    else start();\r\n  })();\r\n  &lt;/script&gt;\r\n  {% else %}\r\n  &lt;p&gt;&lt;a href=\"/SignIn\"&gt;Sign in&lt;/a&gt; to access the jam organizer.&lt;/p&gt;\r\n  {% endif %}\r\n&lt;/div&gt;\r\n&lt;script&gt;\r\n(() =&gt; {\r\n  const configure = () =&gt; {\r\n    const anchors = [...document.querySelectorAll('header a, .navbar a, nav a')];\r\n    const label = anchor =&gt; (anchor.textContent || '').replace(/\\s+/g, ' ').trim();\r\n    const home = anchors.find(anchor =&gt; label(anchor) === 'Home');\r\n    for (const anchor of anchors) {\r\n      if (!['Pages', 'Contact us', '10011'].includes(label(anchor))) continue;\r\n      const item = anchor.closest('li') || anchor.parentElement;\r\n      if (item) item.hidden = true;\r\n    }\r\n    if (!home) return;\r\n    home.textContent = 'Jams';\r\n    home.setAttribute('aria-label', 'Jams');\r\n    home.href = '/';\r\n    const homeItem = home.closest('li');\r\n    const list = homeItem?.parentElement;\r\n    if (!list || [...list.querySelectorAll('a')].some(anchor =&gt; label(anchor) === 'All songs')) return;\r\n    const item = document.createElement('li');\r\n    if (homeItem.className) item.className = homeItem.className;\r\n    const songs = document.createElement('a');\r\n    songs.href = '/all-songs/';\r\n    songs.textContent = 'All songs';\r\n    songs.className = home.className;\r\n    item.append(songs);\r\n    homeItem.after(item);\r\n  };\r\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configure, { once: true });\r\n  else configure();\r\n})();\r\n&lt;/script&gt;\r\n","displayorder":1,"enablerating":false,"enabletracking":false,"excludefromsearch":true,"feedbackpolicy":756150005,"hiddenfromsitemap":true,"isroot":false,"pagetemplateid":"1cb0839b-7b60-42d4-8318-9ecf2a41a0cf","partialurl":"all-songs","publishingstateid":"8c3246a2-034d-4149-a2a8-cc380c559f84","rootwebpageid":"72403afa-826e-49da-b37f-b67f5ccbaf06","sharedpageconfiguration":false,"summary":"&lt;p&gt;This is a sample landing page for you to start creating your website.&lt;/p&gt;","title":"All Songs","parentpageid":"fab03a72-e903-4582-9fe2-08ed1e36e57f"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>All Songs</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>e655930a-2ebd-40b6-87b4-647fd6ae0d9f</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <searchcontent>All Songs&lt;style&gt;
+  .jam-app {
+    --jam-accent: #1d5b79;
+    --jam-border: #d7e0e6;
+    box-sizing: border-box;
+    width: min(100%, 68rem);
+    margin: 0 auto;
+    padding: clamp(.75rem, 3vw, 1.5rem);
+    color: #17252e;
+    font: 16px/1.5 Arial, sans-serif;
+  }
+  .jam-app *, .jam-app *::before, .jam-app *::after { box-sizing: border-box; }
+  .jam-app h1, .jam-app h2, .jam-app h3 { line-height: 1.25; margin: .75rem 0 .5rem; }
+  .jam-app h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+  .jam-app h2 { font-size: clamp(1.2rem, 3vw, 1.5rem); }
+  .jam-app section { margin: 1rem 0; padding: clamp(.75rem, 2.5vw, 1.25rem); border: 1px solid var(--jam-border); border-radius: .75rem; background: #fff; box-shadow: 0 2px 8px #1836480d; }
+  .jam-app button, .jam-app input, .jam-app select { min-height: 2.75rem; margin: .2rem; padding: .55rem .7rem; max-width: 100%; border: 1px solid #9aabb5; border-radius: .4rem; font: inherit; }
+  .jam-app button { cursor: pointer; background: var(--jam-accent); border-color: var(--jam-accent); color: #fff; font-weight: 600; }
+  .jam-app button:disabled { cursor: not-allowed; opacity: .55; }
+  .jam-app button:focus-visible, .jam-app input:focus-visible, .jam-app select:focus-visible, .jam-app a:focus-visible { outline: 3px solid #e7a12d; outline-offset: 2px; }
+  .jam-app input, .jam-app select { min-width: 0; background: #fff; color: inherit; }
+  .jam-app .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-width: 0; }
+  .jam-app .row &gt; input, .jam-app .row &gt; select { flex: 1 1 10rem; }
+  .jam-app .song { min-width: 0; border-top: 1px solid var(--jam-border); padding: .8rem 0; }
+  .jam-app .song &gt; * { max-width: 100%; overflow-wrap: anywhere; }
+  .jam-app .jam-link { display: block; padding: 1rem; border: 1px solid var(--jam-border); border-radius: .6rem; margin: .65rem 0; text-decoration: none; color: inherit; background: #fff; }
+  .jam-app .jam-link:hover, .jam-app .jam-link:focus { background: #f1f7fa; border-color: var(--jam-accent); }
+  .jam-app .jam-link strong, .jam-app .jam-link span, .jam-app .jam-link small { display: block; }
+  .jam-app .jam-nav { position: sticky; top: .25rem; z-index: 2; display: flex; gap: .5rem; margin: .75rem 0 1rem; padding: .45rem; border: 1px solid var(--jam-border); border-radius: .65rem; background: #f4f8fa; }
+  .jam-app .jam-nav a { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: .5rem .75rem; border-radius: .4rem; color: #15435b; font-weight: 700; text-decoration: none; }
+  .jam-app .jam-nav a:hover, .jam-app .jam-nav a:focus { background: #e2eef3; }
+  .jam-app .inactive { opacity: .55; text-decoration: line-through; }
+  .jam-app .tentative { color: #705600; }
+  .jam-app .notice { padding: .75rem; border-radius: .5rem; background: #eef4fa; overflow-wrap: anywhere; }
+  .jam-app .error { background: #fff0ef; color: #7a1717; }
+  .jam-app .selected { font-weight: bold; }
+  .jam-app small { color: #4a5b65; }
+  @media (max-width: 600px) {
+    .jam-app { padding: .65rem; }
+    .jam-app section { margin: .7rem 0; }
+    .jam-app .row { align-items: stretch; }
+    .jam-app .row &gt; input, .jam-app .row &gt; select { flex-basis: 100%; width: 100%; }
+    .jam-app .row &gt; button { flex: 1 1 auto; }
+    .jam-app .jam-link { padding: .9rem; }
+  }
+&lt;/style&gt;
+&lt;div class="jam-app"&gt;
+  &lt;h1 id="jam-page-title"&gt;Random Rockers Jams&lt;/h1&gt;
+  {% if user %}
+  &lt;div id="jam-app" data-contact="{{ user.id }}" data-global-admin="{% if user.roles contains 'Administrators' %}true{% else %}false{% endif %}"&gt;
+    &lt;p id="jam-message" class="notice" role="status"&gt;Loading jams...&lt;/p&gt;
+    &lt;div id="jam-content"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+'use strict';
+
+function participation(players, plays) {
+  const stats = new Map(players.map(id =&gt; [id, { minutes: 0, lastPlayed: null, songs: 0 }]));
+  for (const play of plays) {
+    if (!play.endedAt || !Number.isFinite(play.durationMinutes) || play.durationMinutes &lt; 0) continue;
+    const ended = Date.parse(play.endedAt);
+    if (!Number.isFinite(ended)) continue;
+    for (const id of new Set(play.playerIds)) {
+      const item = stats.get(id);
+      if (!item) continue;
+      item.minutes += play.durationMinutes;
+      item.songs += 1;
+      if (item.lastPlayed === null || ended &gt; item.lastPlayed) item.lastPlayed = ended;
+    }
+  }
+  return stats;
+}
+
+function comparePlayers(a, b, stats) {
+  const x = stats.get(a);
+  const y = stats.get(b);
+  return (x.songs === 0 ? 0 : 1) - (y.songs === 0 ? 0 : 1) ||
+    (x.lastPlayed ?? -Infinity) - (y.lastPlayed ?? -Infinity) ||
+    x.minutes - y.minutes;
+}
+
+function rankSongs(songs, playerIds, plays) {
+  const eligible = new Set(playerIds);
+  const stats = participation(playerIds, plays);
+  const ranked = songs.map(song =&gt; {
+    const selected = new Set();
+    const uncovered = song.roles.length ? [] : ['No roles defined'];
+    for (const role of song.roles) {
+      const candidates = [...new Set(role.playerIds)].filter(id =&gt; eligible.has(id));
+      candidates.sort((a, b) =&gt; comparePlayers(a, b, stats) ||
+        Number(selected.has(a)) - Number(selected.has(b)) ||
+        String(a).localeCompare(String(b)));
+      if (candidates.length) selected.add(candidates[0]);
+      else uncovered.push(role.name);
+    }
+    const players = [...selected].sort((a, b) =&gt; comparePlayers(a, b, stats));
+    return { song, players, uncovered, stats };
+  });
+  ranked.sort((a, b) =&gt; {
+    if (a.uncovered.length !== b.uncovered.length) return a.uncovered.length - b.uncovered.length;
+    for (let i = 0; i &lt; Math.min(a.players.length, b.players.length); i++) {
+      const difference = comparePlayers(a.players[i], b.players[i], stats);
+      if (difference) return difference;
+    }
+    return b.players.length - a.players.length || String(a.song.title).localeCompare(String(b.song.title));
+  });
+  return ranked;
+}
+
+function estimatedStarts(start, songs) {
+  let time = Date.parse(start);
+  return songs.map(song =&gt; {
+    const result = Number.isFinite(time) ? new Date(time).toISOString() : null;
+    if (!Number.isFinite(song.durationMinutes) || song.durationMinutes &lt; 0) time = NaN;
+    else time += song.durationMinutes * 60000;
+    return result;
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { participation, rankSongs, estimatedStarts };
+
+  &lt;/script&gt;
+  &lt;script&gt;
+  (() =&gt; {
+    'use strict';
+    const root = document.getElementById('jam-app');
+    const pageTitle = document.getElementById('jam-page-title');
+    const message = document.getElementById('jam-message');
+    const content = document.getElementById('jam-content');
+    const currentUser = root.dataset.contact.toLowerCase();
+    const globalAdmin = root.dataset.globalAdmin === 'true';
+    const sets = {
+      jams: 'rr_jams?$select=rr_jamid,rr_name,rr_plannedstart,rr_startedat,rr_jamstatus',
+      participants: 'rr_jamparticipants?$select=rr_jamparticipantid,rr_name,rr_playername,rr_isjamadmin,rr_participationstatus,_rr_jamid_value,_rr_contactid_value',
+      songs: 'rr_jamsongs?$select=rr_jamsongid,rr_name,rr_artist,rr_link,rr_durmins',
+      songRoles: 'rr_jamsongroles?$select=rr_jamsongroleid,rr_role,_rr_songid_value',
+      knowledge: 'rr_jamknowledges?$select=rr_jamknowledgeid,_rr_contactid_value,_rr_songroleid_value',
+      suggestions: 'rr_jamsuggestions?$select=rr_jamsuggestionid,rr_playorder,_rr_jamid_value,_rr_songid_value',
+      slots: 'rr_jamslots?$select=rr_jamslotid,rr_role,_rr_suggestionid_value,_rr_selectedvolunteerid_value',
+      volunteers: 'rr_jamvolunteers?$select=rr_jamvolunteerid,rr_playername,_rr_contactid_value,_rr_slotid_value',
+      plays: 'rr_jamplaies?$select=rr_jamplayid,rr_name,rr_startedat,rr_endedat,rr_durationmins,rr_durationadjusted,_rr_jamid_value',
+      playPlayers: 'rr_jamplayplayers?$select=rr_jamplayplayerid,_rr_playid_value,_rr_contactid_value'
+    };
+    let data = {}, selectedJam = null, busy = false, timer = null;
+    const routePath = () =&gt; (window.location?.pathname || '/jam-preview').replace(/\/+$/, '').toLowerCase() || '/';
+    const routeJam = () =&gt; {
+      const match = /[?&amp;]jamId=([^&amp;]*)/.exec(window.location?.search || '');
+      try { return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null; } catch (_) { return null; }
+    };
+    const key = value =&gt; String(value || '').toLowerCase();
+    const equal = (a, b) =&gt; key(a) === key(b);
+    const participationStatus = participant =&gt; participant?.rr_participationstatus || 'Going';
+    const node = (tag, text, cls) =&gt; {
+      const e = document.createElement(tag);
+      if (text !== undefined &amp;&amp; text !== null) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    };
+    const formatDate = value =&gt; value ? new Date(value).toLocaleString() : 'Not scheduled';
+    function notice(text, error = false) { message.textContent = text; message.className = error ? 'notice error' : 'notice'; }
+    async function token() {
+      return new Promise((resolve, reject) =&gt; window.shell.getTokenDeferred().done(resolve).fail(reject));
+    }
+    async function api(path, options = {}) {
+      const headers = { Accept: 'application/json', '__RequestVerificationToken': await token(), ...options.headers };
+      const response = await fetch(path.startsWith('/') ? path : '/_api/' + path, { ...options, headers, credentials: 'same-origin' });
+      if (!response.ok) {
+        let error = 'Request failed (' + response.status + ').', code;
+        try {
+          const body = await response.json();
+          error = body.error?.message || error;
+          if (/^[\w-]{1,40}$/.test(body.error?.code || '')) code = body.error.code;
+        } catch (_) {}
+        throw Object.assign(new Error(error), { status: response.status, code });
+      }
+      return response;
+    }
+    async function rows(path) {
+      const result = [];
+      const table = path.split('?')[0], visited = new Set();
+      let cursor = '';
+      do {
+        const url = '/_api/serverlogics/jam-live-read?table=' + encodeURIComponent(table) +
+          (cursor ? '&amp;cursor=' + encodeURIComponent(cursor) : '');
+        const envelope = await (await api(url)).json();
+        const page = typeof envelope.data === 'string' ? JSON.parse(envelope.data) : envelope.data;
+        if (!envelope.success || !page || page.error || !Array.isArray(page.value))
+          throw Object.assign(new Error('Data read failed.'), { status: Number.isInteger(page?.status) ? page.status : 500 });
+        result.push(...page.value);
+        cursor = page.next || '';
+        if (cursor &amp;&amp; visited.has(cursor)) throw new Error('Invalid continuation.');
+        if (cursor) visited.add(cursor);
+      } while (cursor);
+      return result;
+    }
+    async function command(action, payload) {
+      if (busy) return;
+      busy = true;
+      try {
+        notice('Saving...');
+        const response = await api('rr_jamcommands', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rr_name: 'Jam portal action', rr_action: action, rr_payload: JSON.stringify(payload) })
+        });
+        const id = response.headers.get('entityid');
+        if (!id) throw new Error('The action was submitted, but its result could not be read. Refresh before retrying.');
+        const result = await (await api('rr_jamcommands(' + id + ')?$select=rr_result')).json();
+        await refresh();
+        notice('Saved.');
+        return JSON.parse(result.rr_result);
+      } catch (error) {
+        let detail = '';
+        if (error.code === '90040106' || /associate or disassociate table contact to rr_jamcommand/i.test(error.message || '')) {
+          try {
+            const self = await (await api('contacts(' + currentUser + ')?$select=contactid')).json();
+            detail = equal(self.contactid, currentUser) ? ' Your signed-in contact is readable.' : ' Your signed-in contact was not returned.';
+          } catch (check) {
+            detail = ' Signed-in contact read failed' + (Number.isInteger(check?.status) ? ' (HTTP ' + check.status + ')' : '') + '.';
+          }
+        }
+        notice((error.message || 'The action failed.') + detail, true);
+      }
+      finally { busy = false; }
+    }
+    function button(label, action, disabled = false) {
+      const b = node('button', label); b.type = 'button'; b.disabled = disabled;
+      b.addEventListener('click', action); return b;
+    }
+    function field(placeholder, type = 'text') {
+      const i = node('input'); i.placeholder = placeholder; i.setAttribute('aria-label', placeholder); i.type = type; return i;
+    }
+    function section(title) {
+      const s = node('section'); s.append(node('h2', title)); content.append(s); return s;
+    }
+    function option(select, value, text) {
+      const o = node('option', text); o.value = value; select.append(o);
+    }
+    function jamData() {
+      const jam = data.jams.find(x =&gt; equal(x.rr_jamid, selectedJam));
+      const participants = data.participants.filter(x =&gt; equal(x._rr_jamid_value, selectedJam));
+      const me = participants.find(x =&gt; equal(x._rr_contactid_value, currentUser));
+      const admin = globalAdmin || Boolean(me?.rr_isjamadmin);
+      const suggestions = data.suggestions.filter(x =&gt; equal(x._rr_jamid_value, selectedJam))
+        .sort((a, b) =&gt; (a.rr_playorder || 0) - (b.rr_playorder || 0));
+      const plays = data.plays.filter(x =&gt; equal(x._rr_jamid_value, selectedJam));
+      return { jam, participants, me, admin, suggestions, plays };
+    }
+    async function refresh() {
+      const names = Object.keys(sets);
+      const results = await Promise.allSettled(names.map(name =&gt; rows(sets[name])));
+      const failures = results.flatMap((result, i) =&gt; {
+        if (result.status === 'fulfilled') return [];
+        const error = result.reason;
+        const detail = Number.isInteger(error?.status) ? 'HTTP ' + error.status +
+          (error.code ? ', code ' + error.code : '') : 'network or security-token error';
+        return [sets[names[i]].split('?')[0] + ' (' + detail + ')'];
+      });
+      if (failures.length) throw new Error('Could not load: ' + failures.join('; '));
+      data = Object.fromEntries(names.map((name, i) =&gt; [name, results[i].value]));
+      data.jams.sort((a, b) =&gt; (Date.parse(b.rr_plannedstart) || 0) - (Date.parse(a.rr_plannedstart) || 0));
+      if (routePath() === '/jam-edit') selectedJam = routeJam();
+      else if (!data.jams.some(x =&gt; equal(x.rr_jamid, selectedJam))) selectedJam = data.jams[0]?.rr_jamid || null;
+      render();
+    }
+    function render() {
+      if (timer) clearInterval(timer);
+      content.replaceChildren();
+      if (pageTitle) pageTitle.textContent = routePath() === '/all-songs' ? 'All songs' :
+        routePath() === '/jam-edit' ? 'Jam details' : 'Random Rockers Jams';
+      if (routePath() === '/all-songs') { renderLibrary(); return; }
+      if (routePath() === '/jam-edit') { renderJamDetail(); return; }
+      renderJamList();
+    }
+    function renderNav() {
+      const nav = node('nav', null, 'jam-nav');
+      nav.setAttribute('aria-label', 'Jam organizer navigation');
+      const jams = node('a', 'Jams'); jams.href = '/';
+      const songs = node('a', 'All songs'); songs.href = '/all-songs/';
+      nav.append(jams, songs);
+      content.append(nav);
+    }
+    function renderJamList() {
+      renderNav();
+      const picker = section('Jams');
+      if (globalAdmin) {
+        const row = node('div', null, 'row'), name = field('Jam name'), start = field('Planned start', 'datetime-local');
+        row.append(name, start, button('Create jam', () =&gt; {
+          if (!name.value.trim() || !start.value) return notice('Enter a jam name and planned start.', true);
+          command('createJam', { name: name.value, plannedStart: new Date(start.value).toISOString() });
+        }));
+        picker.append(row);
+      }
+      if (!data.jams.length) { picker.append(node('p', 'No jams have been created yet.')); return; }
+      data.jams.forEach(jam =&gt; {
+        const participants = data.participants.filter(p =&gt; equal(p._rr_jamid_value, jam.rr_jamid));
+        const going = participants.filter(p =&gt; participationStatus(p) === 'Going').length;
+        const tentative = participants.filter(p =&gt; participationStatus(p) === 'Tentative').length;
+        const link = node('a', null, 'jam-link');
+        link.href = '/jam-edit/?jamId=' + encodeURIComponent(jam.rr_jamid);
+        link.append(node('strong', jam.rr_name), node('span', ' — ' + formatDate(jam.rr_plannedstart)));
+        link.append(node('small', ' · ' + (jam.rr_startedat ? 'Started' : 'Not started') +
+          ' · ' + going + ' going · ' + tentative + ' tentative'));
+        picker.append(link);
+      });
+    }
+    function renderJamDetail() {
+      renderNav();
+      const j = jamData();
+      if (!j.jam) {
+        const s = section('Jam not found'); s.append(node('p', 'This jam is unavailable.'));
+        const back = node('a', 'Back to jams'); back.href = '/'; s.append(back);
+        return;
+      }
+      content.append(node('h2', j.jam.rr_name));
+      const overview = section('Jam details');
+      overview.append(node('p', formatDate(j.jam.rr_plannedstart)));
+      const participation = node('label'), status = node('select');
+      status.setAttribute('aria-label', 'Participation status');
+      option(status, '', 'Not participating');
+      option(status, 'Going', 'Going');
+      option(status, 'Tentative', 'Tentative');
+      if (j.me) option(status, 'DroppedOut', 'Dropped out');
+      const previousStatus = j.me ? participationStatus(j.me) : '';
+      status.value = previousStatus;
+      status.addEventListener('change', async () =&gt; {
+        const selected = status.value;
+        if (!selected &amp;&amp; !j.me) return;
+        const result = await command('setParticipationStatus', {
+          jamId: selectedJam, status: selected || 'DroppedOut'
+        });
+        if (!result) status.value = previousStatus;
+      });
+      participation.append(document.createTextNode('Participation: '), status);
+      overview.append(participation);
+      if (j.admin &amp;&amp; !j.jam.rr_startedat) overview.append(button('Start jam', () =&gt; command('startJam', { jamId: selectedJam })));
+      overview.append(node('p', j.jam.rr_startedat ? 'Jam started: ' + formatDate(j.jam.rr_startedat) : 'Jam has not started.'));
+      renderParticipants(j);
+      renderSuggestions(j);
+      renderRecommendations(j);
+      renderPlays(j);
+    }
+    function renderParticipants(j) {
+      const s = section('Participants');
+      if (!j.participants.length) { s.append(node('p', 'No participants yet.')); return; }
+      for (const status of ['Going', 'Tentative', 'DroppedOut']) {
+        const group = node('div'), label = status === 'DroppedOut' ? 'Dropped out' : status;
+        group.append(node('h3', label));
+        const people = j.participants.filter(p =&gt; participationStatus(p) === status);
+        if (!people.length) group.append(node('p', 'None'));
+        for (const p of people) {
+          const row = node('div', null, 'row');
+          if (status === 'DroppedOut') row.className = 'row inactive';
+          if (status === 'Tentative') row.className = 'row tentative';
+          row.append(node('span', p.rr_playername + (p.rr_isjamadmin ? ' (jam admin)' : '')));
+          if (globalAdmin) row.append(button(p.rr_isjamadmin ? 'Remove admin' : 'Make admin',
+            () =&gt; command('setJamAdmin', { participantId: p.rr_jamparticipantid, isAdmin: !p.rr_isjamadmin })));
+          group.append(row);
+        }
+        s.append(group);
+      }
+    }
+    function renderSuggestions(j) {
+      const s = section('Set list and volunteering');
+      const canParticipate = (j.me &amp;&amp; participationStatus(j.me) !== 'DroppedOut') || globalAdmin;
+      if (canParticipate) {
+        const row = node('div', null, 'row'), search = field('Find a song'), choices = node('select');
+        choices.setAttribute('aria-label', 'Song to suggest');
+        function update() {
+          choices.replaceChildren();
+          const term = search.value.toLowerCase();
+          data.songs.filter(x =&gt; (x.rr_name + ' ' + (x.rr_artist || '')).toLowerCase().includes(term))
+            .sort((a, b) =&gt; a.rr_name.localeCompare(b.rr_name))
+            .forEach(x =&gt; option(choices, x.rr_jamsongid, x.rr_name + (x.rr_artist ? ' — ' + x.rr_artist : '')));
+        }
+        search.addEventListener('input', update); update();
+        row.append(search, choices, button('Suggest song', () =&gt; {
+          if (choices.value) command('suggest', { jamId: selectedJam, songId: choices.value });
+        }, !data.songs.length));
+        s.append(row);
+        const idea = node('div', null, 'row'), title = field('New song idea'), artist = field('Artist'),
+          link = field('Video URL', 'url'), duration = field('Minutes', 'number'), roles = field('Parts, comma separated');
+        duration.min = 0; duration.max = 1440; duration.step = '0.01';
+        idea.append(title, artist, link, duration, roles, button('Add new idea', () =&gt; {
+          if (!title.value.trim()) return notice('Enter a song title.', true);
+          command('suggestNewSong', { jamId: selectedJam, title: title.value, artist: artist.value,
+            link: link.value, durationMinutes: duration.value, roles: roles.value });
+        }));
+        s.append(idea);
+      }
+      const estimates = estimatedStarts(j.jam.rr_plannedstart, j.suggestions.map(x =&gt; ({
+        durationMinutes: data.songs.find(y =&gt; equal(y.rr_jamsongid, x._rr_songid_value))?.rr_durmins
+      })));
+      j.suggestions.forEach((entry, index) =&gt; {
+        const song = data.songs.find(x =&gt; equal(x.rr_jamsongid, entry._rr_songid_value));
+        const card = node('div', null, 'song');
+        card.append(node('h3', (index + 1) + '. ' + (song?.rr_name || 'Song') + (song?.rr_artist ? ' — ' + song.rr_artist : '')));
+        card.append(node('p', 'Estimated start: ' + (estimates[index] ? formatDate(estimates[index]) : 'unknown') +
+          ' · Duration: ' + (song?.rr_durmins ?? 'unknown') + ' min'));
+        if (song?.rr_link &amp;&amp; /^https?:\/\//i.test(song.rr_link)) {
+          const a = node('a', 'Video'); a.href = song.rr_link; a.target = '_blank'; a.rel = 'noopener noreferrer'; card.append(a);
+        }
+        if (j.admin) {
+          card.append(button('↑', () =&gt; command('reorder', { suggestionId: entry.rr_jamsuggestionid, direction: 'up' }), index === 0),
+            button('↓', () =&gt; command('reorder', { suggestionId: entry.rr_jamsuggestionid, direction: 'down' }), index === j.suggestions.length - 1),
+            button('Start song', () =&gt; command('startSong', { suggestionId: entry.rr_jamsuggestionid }), !j.jam.rr_startedat || j.plays.some(p =&gt; !p.rr_endedat)));
+        }
+        const slots = data.slots.filter(x =&gt; equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid));
+        if (!slots.length) card.append(node('p', 'No roles defined for this song.'));
+        for (const slot of slots) {
+          const row = node('div', null, 'row');
+          const volunteers = data.volunteers.filter(x =&gt; equal(x._rr_slotid_value, slot.rr_jamslotid));
+          row.append(node('strong', slot.rr_role + ':'));
+          for (const v of volunteers) {
+            const participant = j.participants.find(p =&gt; equal(p._rr_contactid_value, v._rr_contactid_value));
+            const status = participationStatus(participant);
+            const css = status === 'DroppedOut' ? 'inactive' : status === 'Tentative' ? 'tentative' :
+              equal(v.rr_jamvolunteerid, slot._rr_selectedvolunteerid_value) ? 'selected' : '';
+            row.append(node('span', v.rr_playername + (status === 'Tentative' ? ' (tentative)' :
+              status === 'DroppedOut' ? ' (dropped out)' : ''), css));
+          }
+          if (!volunteers.length) row.append(node('small', 'No volunteers'));
+          const mine = volunteers.some(v =&gt; equal(v._rr_contactid_value, currentUser));
+          if (j.me &amp;&amp; participationStatus(j.me) !== 'DroppedOut')
+            row.append(button(mine ? 'Withdraw' : 'Volunteer', () =&gt; command(mine ? 'withdraw' : 'volunteer', { slotId: slot.rr_jamslotid })));
+          if (j.admin) {
+            const pick = node('select'); pick.setAttribute('aria-label', 'Select performer for ' + slot.rr_role);
+            option(pick, '', 'Not selected');
+            volunteers.filter(v =&gt; {
+              const participant = j.participants.find(p =&gt; equal(p._rr_contactid_value, v._rr_contactid_value));
+              return participationStatus(participant) === 'Going';
+            }).forEach(v =&gt; option(pick, v.rr_jamvolunteerid, v.rr_playername));
+            pick.value = slot._rr_selectedvolunteerid_value || '';
+            pick.addEventListener('change', () =&gt; command('assign', { slotId: slot.rr_jamslotid, volunteerId: pick.value }));
+            row.append(pick, button('Remove role', () =&gt; command('deleteSlot', { slotId: slot.rr_jamslotid }), volunteers.length &gt; 0));
+          }
+          card.append(row);
+        }
+        if (canParticipate) {
+          const name = field('New role');
+          card.append(name, button('Add role', () =&gt; {
+            if (name.value.trim()) command('addSlot', { suggestionId: entry.rr_jamsuggestionid, role: name.value });
+          }));
+        }
+        s.append(card);
+      });
+    }
+    function renderRecommendations(j) {
+      const s = section('Suggested next songs');
+      const people = j.participants.filter(p =&gt; participationStatus(p) === 'Going')
+        .map(p =&gt; key(p._rr_contactid_value));
+      const playerPlays = j.plays.map(p =&gt; ({
+        endedAt: p.rr_endedat, durationMinutes: p.rr_durationmins,
+        playerIds: data.playPlayers.filter(pp =&gt; equal(pp._rr_playid_value, p.rr_jamplayid)).map(pp =&gt; key(pp._rr_contactid_value))
+      }));
+      const candidates = j.suggestions.map(entry =&gt; {
+        const song = data.songs.find(x =&gt; equal(x.rr_jamsongid, entry._rr_songid_value));
+        const libraryRoles = data.songRoles.filter(x =&gt; equal(x._rr_songid_value, entry._rr_songid_value));
+        const roles = data.slots.filter(x =&gt; equal(x._rr_suggestionid_value, entry.rr_jamsuggestionid)).map(slot =&gt; {
+          const matching = libraryRoles.filter(x =&gt; (x.rr_role || '').toLowerCase() === (slot.rr_role || '').toLowerCase());
+          return { name: slot.rr_role, playerIds: data.knowledge.filter(k =&gt; matching.some(r =&gt; equal(r.rr_jamsongroleid, k._rr_songroleid_value))).map(k =&gt; key(k._rr_contactid_value)) };
+        });
+        return { title: song?.rr_name || 'Song', roles };
+      });
+      const ranked = rankSongs(candidates, people, playerPlays);
+      if (!ranked.length) s.append(node('p', 'Suggest songs and record known roles to get recommendations.'));
+      for (const item of ranked) {
+        const names = item.players.map(id =&gt; j.participants.find(p =&gt; equal(p._rr_contactid_value, id))?.rr_playername || 'Player');
+        s.append(node('div', item.song.title + ' — ' + (item.uncovered.length ? 'Missing: ' + item.uncovered.join(', ') : 'Possible: ' + names.join(', '))));
+      }
+      s.append(node('small', 'Based on known roles and completed plays in this jam. Players still need to volunteer.'));
+      const stats = participation(people, playerPlays);
+      for (const p of j.participants.filter(item =&gt; participationStatus(item) === 'Going')) {
+        const value = stats.get(key(p._rr_contactid_value));
+        s.append(node('div', p.rr_playername + ': ' + value.songs + ' songs, ' + value.minutes.toFixed(2) + ' minutes; last played ' +
+          (value.lastPlayed === null ? 'not yet' : new Date(value.lastPlayed).toLocaleTimeString())));
+      }
+    }
+    function renderLibrary() {
+      content.append(node('h2', 'All songs'));
+      renderNav();
+      const s = section('Song library');
+      const row = node('div', null, 'row'), title = field('Song title'), artist = field('Artist'), link = field('Video URL', 'url'),
+        duration = field('Minutes', 'number'), roles = field('Parts, comma separated');
+      duration.min = 0; duration.max = 1440; duration.step = '0.01';
+      row.append(title, artist, link, duration, roles, button('Add to All songs', () =&gt; {
+        if (!title.value.trim()) return notice('Enter a song title.', true);
+        const duplicate = data.songs.find(song =&gt; (song.rr_name || '').trim().toLowerCase() === title.value.trim().toLowerCase() &amp;&amp;
+          (song.rr_artist || '').trim().toLowerCase() === artist.value.trim().toLowerCase());
+        if (duplicate) return notice('That song is already in All songs. Select it from the jam page instead.', true);
+        command('addSong', { title: title.value, artist: artist.value, link: link.value,
+          durationMinutes: duration.value, roles: roles.value });
+      }));
+      s.append(row);
+      const search = field('Filter song library'); s.append(search);
+      const list = node('div'); s.append(list);
+      function draw() {
+        list.replaceChildren();
+        const term = search.value.toLowerCase();
+        data.songs.filter(x =&gt; (x.rr_name + ' ' + (x.rr_artist || '')).toLowerCase().includes(term))
+          .sort((a, b) =&gt; a.rr_name.localeCompare(b.rr_name)).forEach(song =&gt; {
+            const row = node('div', null, 'song'); row.append(node('strong', song.rr_name + (song.rr_artist ? ' — ' + song.rr_artist : '')));
+            data.songRoles.filter(r =&gt; equal(r._rr_songid_value, song.rr_jamsongid)).forEach(role =&gt; {
+              const label = node('label'), check = node('input'); check.type = 'checkbox';
+              check.checked = data.knowledge.some(k =&gt; equal(k._rr_contactid_value, currentUser) &amp;&amp; equal(k._rr_songroleid_value, role.rr_jamsongroleid));
+              check.addEventListener('change', () =&gt; command('knowledge', { songRoleId: role.rr_jamsongroleid, known: check.checked }));
+              label.append(check, document.createTextNode('I know ' + role.rr_role)); row.append(label);
+            });
+            const addRole = field('Add a part');
+            row.append(addRole, button('Add part', () =&gt; {
+              if (addRole.value.trim()) command('addSongRole', { songId: song.rr_jamsongid, role: addRole.value });
+            }));
+            list.append(row);
+          });
+      }
+      search.addEventListener('input', draw); draw();
+    }
+    function renderPlays(j) {
+      const s = section('Song history');
+      const live = j.plays.find(p =&gt; !p.rr_endedat);
+      if (live) {
+        const line = node('p'), tick = () =&gt; {
+          const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(live.rr_startedat)) / 1000));
+          line.textContent = 'Playing: ' + live.rr_name + ' — ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+        };
+        tick(); timer = setInterval(tick, 1000); s.append(line);
+        if (j.admin) s.append(button('End song', () =&gt; command('endSong', { playId: live.rr_jamplayid })));
+      }
+      j.plays.filter(p =&gt; p.rr_endedat).sort((a, b) =&gt; Date.parse(b.rr_endedat) - Date.parse(a.rr_endedat)).forEach(p =&gt; {
+        const row = node('div', null, 'row');
+        row.append(node('span', p.rr_name + ' — ' + p.rr_durationmins + ' min' + (p.rr_durationadjusted ? ' (adjusted)' : '')));
+        if (j.admin) {
+          const duration = field('Duration in minutes', 'number'); duration.value = p.rr_durationmins; duration.min = 0; duration.max = 1440; duration.step = '0.01';
+          row.append(duration, button('Save duration', () =&gt; command('duration', { playId: p.rr_jamplayid, durationMinutes: duration.value })));
+        }
+        s.append(row);
+      });
+    }
+    function start() {
+      const deadline = Date.now() + 10000;
+      function waitForRuntime() {
+        if (typeof window.shell?.getTokenDeferred === 'function') {
+          refresh().then(() =&gt; notice('Ready.')).catch(error =&gt; notice(error.message || 'Could not load jams.', true));
+        } else if (Date.now() &gt;= deadline) {
+          notice('The Power Pages security helper did not load. Refresh the page and check your sign-in.', true);
+        } else {
+          setTimeout(waitForRuntime, 100);
+        }
+      }
+      waitForRuntime();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  })();
+  &lt;/script&gt;
+  {% else %}
+  &lt;p&gt;&lt;a href="/SignIn"&gt;Sign in&lt;/a&gt; to access the jam organizer.&lt;/p&gt;
+  {% endif %}
+&lt;/div&gt;
+&lt;script&gt;
+(() =&gt; {
+  const configure = () =&gt; {
+    const anchors = [...document.querySelectorAll('header a, .navbar a, nav a')];
+    const label = anchor =&gt; (anchor.textContent || '').replace(/\s+/g, ' ').trim();
+    const home = anchors.find(anchor =&gt; label(anchor) === 'Home');
+    for (const anchor of anchors) {
+      if (!['Pages', 'Contact us', '10011'].includes(label(anchor))) continue;
+      const item = anchor.closest('li') || anchor.parentElement;
+      if (item) item.hidden = true;
+    }
+    if (!home) return;
+    home.textContent = 'Jams';
+    home.setAttribute('aria-label', 'Jams');
+    home.href = '/';
+    const homeItem = home.closest('li');
+    const list = homeItem?.parentElement;
+    if (!list || [...list.querySelectorAll('a')].some(anchor =&gt; label(anchor) === 'All songs')) return;
+    const item = document.createElement('li');
+    if (homeItem.className) item.className = homeItem.className;
+    const songs = document.createElement('a');
+    songs.href = '/all-songs/';
+    songs.textContent = 'All songs';
+    songs.className = home.className;
+    item.append(songs);
+    homeItem.after(item);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configure, { once: true });
+  else configure();
+})();
+&lt;/script&gt;
+All Songs</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

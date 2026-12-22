@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{8b13ca70-48b9-4eba-9d4c-000000000081}" name="Charity Concert Organizer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <RolePrivileges>
+    <RolePrivilege name="prvCreatecha_concert" level="Global" />
+    <RolePrivilege name="prvReadcha_concert" level="Global" />
+    <RolePrivilege name="prvWritecha_concert" level="Global" />
+    <RolePrivilege name="prvDeletecha_concert" level="Global" />
+    <RolePrivilege name="prvAppendTocha_concert" level="Global" />
+    <RolePrivilege name="prvCreatecha_song" level="Basic" />
+    <RolePrivilege name="prvReadcha_song" level="Global" />
+    <RolePrivilege name="prvWritecha_song" level="Global" />
+    <RolePrivilege name="prvDeletecha_song" level="Global" />
+    <RolePrivilege name="prvAppendcha_song" level="Global" />
+    <RolePrivilege name="prvAppendTocha_song" level="Global" />
+    <RolePrivilege name="prvCreatecha_songrole" level="Global" />
+    <RolePrivilege name="prvReadcha_songrole" level="Global" />
+    <RolePrivilege name="prvWritecha_songrole" level="Global" />
+    <RolePrivilege name="prvDeletecha_songrole" level="Global" />
+    <RolePrivilege name="prvAppendcha_songrole" level="Global" />
+    <RolePrivilege name="prvAppendTocha_songrole" level="Global" />
+    <RolePrivilege name="prvCreatecha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvReadcha_rolevolunteer" level="Global" />
+    <RolePrivilege name="prvDeletecha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvAppendcha_rolevolunteer" level="Basic" />
+    <RolePrivilege name="prvCreatecha_donation" level="Basic" />
+    <RolePrivilege name="prvReadcha_donation" level="Basic" />
+    <RolePrivilege name="prvWritecha_donation" level="Basic" />
+    <RolePrivilege name="prvDeletecha_donation" level="Basic" />
+    <RolePrivilege name="prvAppendcha_donation" level="Basic" />
+    <RolePrivilege name="prvReadSystemUser" level="Global" />
+    <RolePrivilege name="prvAppendToSystemUser" level="Global" />
+    <RolePrivilege name="prvReadEnvironmentVariableDefinition" level="Global" />
+    <RolePrivilege name="prvWriteEnvironmentVariableDefinition" level="Global" />
+    <RolePrivilege name="prvReadEnvironmentVariableValue" level="Global" />
+    <RolePrivilege name="prvCreateEnvironmentVariableValue" level="Global" />
+    <RolePrivilege name="prvWriteEnvironmentVariableValue" level="Global" />
+    <RolePrivilege name="prvAppendEnvironmentVariableValue" level="Global" />
+    <RolePrivilege name="prvAppendToEnvironmentVariableDefinition" level="Global" />
+  </RolePrivileges>
+</Role>

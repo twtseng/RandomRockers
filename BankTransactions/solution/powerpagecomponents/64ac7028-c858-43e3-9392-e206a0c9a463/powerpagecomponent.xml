@@ -1,0 +1,10 @@
+<powerpagecomponent powerpagecomponentid="64ac7028-c858-43e3-9392-e206a0c9a463">
+  <iscustomizable>1</iscustomizable>
+  <name>Authentication/OpenAuth/Twitter/ConsumerSecret</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

@@ -4,7 +4,7 @@ Source for the Random Rockers jam-management app, its Dataverse solution, and th
 
 ## Contents
 
-- `solution/` - unpacked unmanaged `RandomRockersJams` solution exported from production. It contains the app, Dataverse components, site configuration, and the deployed Jam plugin assembly snapshot.
+- `solution/` - unpacked unmanaged `RandomRockersJams` solution exported from production. It contains the app, Dataverse components, and site configuration. Binary assets are excluded from Git.
 - `code/Portal/` - portal page source and Node.js tests.
 - `code/Plugins/` - .NET Framework 4.6.2 Dataverse plugin source.
 - `code/PluginTests/` - standalone plugin test runner.

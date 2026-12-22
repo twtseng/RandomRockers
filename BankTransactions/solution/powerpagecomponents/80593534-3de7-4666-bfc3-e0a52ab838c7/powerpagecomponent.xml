@@ -1,0 +1,12 @@
+<powerpagecomponent powerpagecomponentid="80593534-3de7-4666-bfc3-e0a52ab838c7">
+  <content>{"displayorder":2,"enabletracking":false,"excludefromsearch":true,"hiddenfromsitemap":false,"parentpageid":"f079e7ec-2ff8-4521-83ab-21c41ae7e131","partialurl":"theme.css","publishingstateid":"c3ffff9c-9c90-4f1e-9959-dc6893976ca8"}</content>
+  <filecontent mimetype="application/octet-stream">theme.css</filecontent>
+  <iscustomizable>1</iscustomizable>
+  <name>theme.css</name>
+  <powerpagecomponenttype>3</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

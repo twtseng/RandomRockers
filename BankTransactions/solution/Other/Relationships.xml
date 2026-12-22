@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_rr_v2banktransaction" />
+  <EntityRelationship Name="business_unit_rr_v2banktransactionfile" />
+  <EntityRelationship Name="FileAttachment_rr_V2BankTransactionFile_rr_Attachment" />
+  <EntityRelationship Name="lk_rr_v2banktransaction_createdby" />
+  <EntityRelationship Name="lk_rr_v2banktransaction_modifiedby" />
+  <EntityRelationship Name="lk_rr_v2banktransactionfile_createdby" />
+  <EntityRelationship Name="lk_rr_v2banktransactionfile_modifiedby" />
+  <EntityRelationship Name="owner_rr_v2banktransaction" />
+  <EntityRelationship Name="owner_rr_v2banktransactionfile" />
+  <EntityRelationship Name="team_rr_v2banktransaction" />
+  <EntityRelationship Name="team_rr_v2banktransactionfile" />
+  <EntityRelationship Name="TransactionCurrency_rr_V2BankTransaction" />
+  <EntityRelationship Name="user_rr_v2banktransaction" />
+  <EntityRelationship Name="user_rr_v2banktransactionfile" />
+</EntityRelationships>

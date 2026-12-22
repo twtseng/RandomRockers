@@ -14,7 +14,12 @@ private-keys/
 *.csv
 *.zip
 
-# Generated files
+# Assemblies and generated files
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
 **/bin/
 **/obj/
 **/node_modules/
@@ -25,9 +30,22 @@ private-keys/
 *.suo
 *.log
 
-# Environment-specific exports and deployment scripts require review before publication
-/BankTransactions/solution/
-/BankTransactions/code/PowerPages/
-/RandomRockersJams/solution/
+# Binary assets in solution exports
+/BankTransactions/solution/**/*.png
+/BankTransactions/solution/**/*.jpg
+/BankTransactions/solution/**/*.jpeg
+/BankTransactions/solution/**/*.gif
+/BankTransactions/solution/**/*.ico
+/RandomRockersJams/solution/**/*.png
+/RandomRockersJams/solution/**/*.jpg
+/RandomRockersJams/solution/**/*.jpeg
+/RandomRockersJams/solution/**/*.gif
+/RandomRockersJams/solution/**/*.ico
+/CharityConcert/src/**/*.png
+/CharityConcert/src/**/*.jpg
+/CharityConcert/src/**/*.jpeg
+/CharityConcert/src/**/*.gif
+/CharityConcert/src/**/*.ico
+
+# Environment-specific deployment scripts require review before publication
 /RandomRockersJams/code/deploy-*.ps1
-/CharityConcert/src/

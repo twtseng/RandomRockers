@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="a6e335b4-beeb-40eb-9c42-60b166481bd8">
+  <content>{"value":"rr_jamparticipantid,rr_name,rr_playername,rr_isjamadmin,rr_participationstatus,rr_jamid,rr_contactid,_rr_jamid_value,_rr_contactid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamparticipant/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

@@ -1,0 +1,14 @@
+<powerpagecomponent powerpagecomponentid="bcd91c2c-79d0-47db-8ccd-ebac3ddd7dd1">
+  <content>{"display_name":"Default","publishingstateid":"c3ffff9c-9c90-4f1e-9959-dc6893976ca8"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Default</name>
+  <powerpagecomponenttype>4</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>7dbf19df-cc03-42e8-98a3-fad42759e6c3</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

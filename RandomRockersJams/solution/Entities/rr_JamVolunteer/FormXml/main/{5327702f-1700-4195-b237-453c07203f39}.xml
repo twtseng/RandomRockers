@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{5327702f-1700-4195-b237-453c07203f39}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{70915feb-4dd2-495f-a2c4-ed767e7cef12}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{8e7e4df3-ddf5-47e2-aa4f-f37094622946}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{eaeffa45-a197-44b1-b04c-df01f0159892}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="rr_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{274976c6-b701-4685-8276-b5d1e4b74f3c}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a8b73e4b-7fa7-4c90-9ba0-b669b6466797}">
+                        <labels>
+                          <label description="Jam Song Role" languagecode="1033" />
+                        </labels>
+                        <control id="rr_slotid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_slotid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4607bc4d-0f16-484b-a357-08097b16d398}">
+                        <labels>
+                          <label description="Player" languagecode="1033" />
+                        </labels>
+                        <control id="rr_contactid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_contactid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a2d47b8b-2568-41bb-a020-63484d477264}">
+                        <labels>
+                          <label description="Player Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_playername" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="rr_playername" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

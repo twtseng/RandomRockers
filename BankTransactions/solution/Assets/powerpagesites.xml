@@ -1,0 +1,12 @@
+<powerpagesites>
+  <powerpagesite powerpagesiteid="769196f0-7c39-4dd8-9520-eea77492c487">
+    <content>{"defaultlanguage":"7dbf19df-cc03-42e8-98a3-fad42759e6c3","footerwebtemplateid":"c23bd3bb-974d-4d90-9d49-0fb3141a9356","headerwebtemplateid":"db1dfd51-2701-410e-9cff-3046c855170e","website_language":1033,"defaultbotconsumerid":"9aa1b71f-9efd-f111-a2ce-6045bd0564c5"}</content>
+    <datamodelversion>2.0</datamodelversion>
+    <enhancedauthorization>0</enhancedauthorization>
+    <iscustomizable>1</iscustomizable>
+    <name>Bank Transactions - bt</name>
+    <primarydomainname>bt.powerappsportals.com</primarydomainname>
+    <statecode>0</statecode>
+    <statuscode>1</statuscode>
+  </powerpagesite>
+</powerpagesites>

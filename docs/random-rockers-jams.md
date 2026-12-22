@@ -2,6 +2,8 @@
 
 Random Rockers Jams helps people organize jam sessions, maintain a shared song library, volunteer for parts, and record performances. The Power Pages website is the participant-facing experience; a separate Jam Organizer model-driven app provides record-oriented management.
 
+**Website:** [Random Rockers Jams](https://randomrockers.powerappsportals.com/)
+
 ## Access
 
 Signed-in users can view the site. Authorized participants and administrators can make changes; some actions are limited to site administrators or to a jam's administrators. Available actions also depend on a person's attendance status and whether a jam or song is active.
@@ -30,8 +32,8 @@ Signed-in users can view the site. Authorized participants and administrators ca
 
 ## Model-driven app and source
 
-The Jam Organizer model-driven app provides record-oriented access to jams, participants, suggestions, slots, volunteers, plays, songs, song roles, and player knowledge. Its screens are separate from the website and should not be assumed to mirror every website workflow.
+The [Jam Organizer model-driven app](https://randomrockers.crm.dynamics.com/main.aspx?appid=c2b74901-9e3e-46ae-aa39-1f09ec7465ea) provides record-oriented access to jams, participants, suggestions, slots, volunteers, plays, songs, song roles, and player knowledge. Its screens are separate from the website and should not be assumed to mirror every website workflow.
 
-`RandomRockersJams/code/Portal` contains the website source, tests, and a local preview using sample data. `RandomRockersJams/code/Plugins` contains the command plugin. The solution export predates later changes; obtain a fresh export and validate it in a non-production environment before packaging or deployment. Solution exports do not contain the business records.
+`RandomRockersJams/code/Portal` contains the website source, tests, and a local preview using sample data. `RandomRockersJams/code/Plugins` contains the command plugin. The solution export predates later changes and its assembly is excluded from Git; obtain a fresh export and validate it in a non-production environment before packaging or deployment. Solution exports do not contain the business records.
 
 The plugin's strong-name signing key is stored in Azure Key Vault. Keep signing keys out of source control.

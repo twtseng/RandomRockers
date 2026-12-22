@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="ea6a245b-d472-48cb-96d4-6b8a925f7c88">
+  <content>{"value":"rr_jamsuggestionid,rr_name,rr_playorder,rr_jamid,rr_songid,rr_proposedbyid,_rr_jamid_value,_rr_songid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamsuggestion/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

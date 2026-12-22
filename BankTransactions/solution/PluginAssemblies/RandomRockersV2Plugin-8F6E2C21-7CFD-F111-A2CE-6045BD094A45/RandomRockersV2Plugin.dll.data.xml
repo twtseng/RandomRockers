@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="RandomRockersV2Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=caf4c2eb665476b8" PluginAssemblyId="8f6e2c21-7cfd-f111-a2ce-6045bd094a45" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Description>Bank transaction file import and parsing</Description>
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <FileName>/PluginAssemblies/RandomRockersV2Plugin-8F6E2C21-7CFD-F111-A2CE-6045BD094A45/RandomRockersV2Plugin.dll</FileName>
+  <PluginTypes>
+    <PluginType AssemblyQualifiedName="RandomRockersV2Plugin.ImportBankTransactionFile, RandomRockersV2Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=caf4c2eb665476b8" PluginTypeId="e6db6962-7cfd-f111-a2ce-6045bd056230" Name="RandomRockersV2Plugin.ImportBankTransactionFile">
+      <FriendlyName>ImportBankTransactionFile</FriendlyName>
+    </PluginType>
+  </PluginTypes>
+</PluginAssembly>

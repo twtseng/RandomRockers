@@ -1,0 +1,26 @@
+<powerpagecomponent powerpagecomponentid="72800ce1-71d3-4f34-8398-a92fa1589ee1">
+  <content>{
+  "displayorder": 6,
+  "enablerating": false,
+  "enabletracking": false,
+  "excludefromsearch": false,
+  "hiddenfromsitemap": true,
+  "isroot": true,
+  "pagetemplateid": "e666a769-a9e1-4cb0-b53d-0123f536d979",
+  "parentpageid": "f079e7ec-2ff8-4521-83ab-21c41ae7e131",
+  "partialurl": "last-import",
+  "publishingstateid": "c3ffff9c-9c90-4f1e-9959-dc6893976ca8",
+  "sharedpageconfiguration": false,
+  "summary": "&lt;p&gt;This is a sample landing page designed to be a starting point for your website&lt;/p&gt;",
+  "title": "Last Import"
+}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Last Import</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <searchcontent>Last ImportLast Import</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

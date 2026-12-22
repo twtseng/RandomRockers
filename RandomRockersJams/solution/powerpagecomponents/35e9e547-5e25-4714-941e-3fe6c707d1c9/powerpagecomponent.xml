@@ -1,0 +1,12 @@
+<powerpagecomponent powerpagecomponentid="35e9e547-5e25-4714-941e-3fe6c707d1c9">
+  <content>{"adx_serverlogic_adx_webrole":["24f7a7d5-b7a6-4a95-9103-5c9ef7eb8167"]}</content>
+  <filecontent mimetype="application/octet-stream">jam-live-read.sl</filecontent>
+  <iscustomizable>1</iscustomizable>
+  <name>jam-live-read</name>
+  <powerpagecomponenttype>35</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

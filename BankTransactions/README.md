@@ -4,9 +4,8 @@ Source for the Random Rockers bank-transaction importer, Dataverse tables/plugin
 
 ## Contents
 
-- `solution/` - unpacked unmanaged `BankTransactions` solution exported from production. It contains the bank tables, plugin registration, deployed plugin assembly snapshot, and the rebuilt Power Pages site.
+- `solution/` - unpacked unmanaged `BankTransactions` solution exported from production. It contains the bank tables, plugin registration, and the rebuilt Power Pages site. Binary assets are excluded from Git.
 - `code/Plugin/` - .NET Framework 4.6.2 Dataverse plugin and standalone test runner.
-- `code/PowerPages/` - sanitized legacy Power Pages template and page source. Its site IDs refer to the prior site; do not upload it directly over the rebuilt site.
 - `code/WebResources/` - bank-site web resource source.
 
 ## Requirements
@@ -29,4 +28,4 @@ The test project is a console runner, not an `xUnit`/`NUnit` project. The explic
 
 Use the unpacked solution as the source of truth for Dataverse customizations. After changing solution components, pack it as an **unmanaged** solution with `pac solution pack`, then validate the package in a development environment before importing elsewhere. Never commit environment credentials, access tokens, or the signing key.
 
-This export is a point-in-time production snapshot. It contains schema, site and plugin metadata and binaries, not bank transaction records. The rebuilt site is publicly reachable, but its bank pages are restricted to administrators. Verify authentication, access, and licensing before relying on changes in production.
+This export is a point-in-time production snapshot. It contains schema, site and plugin metadata, not bank transaction records. It predates the current site access restriction and model-driven app; obtain a fresh export before deploying. The rebuilt site is publicly reachable, but its bank pages are restricted to administrators. Verify authentication, access, and licensing before relying on changes in production.

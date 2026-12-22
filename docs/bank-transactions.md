@@ -2,6 +2,8 @@
 
 Bank Transactions brings imported bank activity into Dataverse and provides a website for reviewing expenses. The website is publicly reachable, but its bank pages are restricted to administrators.
 
+**Website:** [Bank Transactions](https://bt.powerappsportals.com/)
+
 ## Website
 
 - **Home:** summarizes positive expenses by month and category, excluding income and transfers. Filter by month and category to see the matching groups and total. The latest available month is selected initially.
@@ -15,10 +17,10 @@ The importer processes supported checking and credit CSV formats when a file is 
 
 ## Model-driven app
 
-A Bank Transactions model-driven app was created for administrators to work with transaction and bank-file records. It remains **unpublished**: its basic forms do not yet provide file upload, and app access configuration still needs review. Do not treat it as a completed upload interface.
+A [Bank Transactions model-driven app](https://randomrockers.crm.dynamics.com/main.aspx?appid=ac615f79-6de4-4fb0-bb7f-855176f121cf) was created for administrators to work with transaction and bank-file records. It is not yet confirmed ready for use: its basic forms do not provide file upload, and publication and access need verification. Do not treat it as a completed upload interface.
 
 ## Source and maintenance
 
-`BankTransactions/code/Plugin` contains the importer and its tests. The solution export is a point-in-time snapshot, and the Power Pages template is historical rather than a ready-to-deploy copy of the current site. Export current configuration and validate changes in a non-production environment before deployment. Solution exports do not include transaction records or uploaded files.
+`BankTransactions/code/Plugin` contains the importer and its tests. The solution export is a point-in-time snapshot and predates later access and app changes. Assemblies and binary site assets are excluded from Git. Export current configuration, obtain the required binary assets, and validate changes in a non-production environment before deployment. Solution exports do not include transaction records or uploaded files.
 
 The plugin's strong-name signing key is stored in Azure Key Vault. Keep signing keys and financial data out of source control.

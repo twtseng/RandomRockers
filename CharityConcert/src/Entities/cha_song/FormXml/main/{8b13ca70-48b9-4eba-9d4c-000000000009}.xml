@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{8b13ca70-48b9-4eba-9d4c-000000000009}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="general" id="{8b13ca70-48b9-4eba-9d4c-000000000014}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="details" id="{8b13ca70-48b9-4eba-9d4c-000000000015}" showlabel="false" showbar="false" columns="1" labelwidth="150">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000010}">
+                        <labels>
+                          <label description="Title" languagecode="1033" />
+                        </labels>
+                        <control id="cha_title" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="cha_title" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000011}">
+                        <labels>
+                          <label description="Artist" languagecode="1033" />
+                        </labels>
+                        <control id="cha_artist" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="cha_artist" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000054}">
+                        <labels>
+                          <label description="Link" languagecode="1033" />
+                        </labels>
+                        <control id="cha_link" classid="{71716B6C-711E-476C-8AB8-5D11542BFB47}" datafieldname="cha_link" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000055}">
+                        <labels>
+                          <label description="DurMins" languagecode="1033" />
+                        </labels>
+                        <control id="cha_durmins" classid="{C3EFE0C3-0EC6-42BE-8349-CBD9079DFD8E}" datafieldname="cha_durmins" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000012}" visible="false">
+                        <labels>
+                          <label description="Concert" languagecode="1033" />
+                        </labels>
+                        <control id="cha_concertid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="cha_concertid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000090}">
+                        <labels>
+                          <label description="PlayOrder" languagecode="1033" />
+                        </labels>
+                        <control id="cha_playorder" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="cha_playorder" disabled="true" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000013}">
+                        <labels>
+                          <label description="Selected" languagecode="1033" />
+                        </labels>
+                        <control id="cha_selected" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="cha_selected" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <formLibraries>
+        <Library name="cha_charityconcert.js" libraryUniqueId="{8b13ca70-48b9-4eba-9d4c-000000000052}" />
+      </formLibraries>
+      <events>
+        <event name="onload" application="false" active="true">
+          <Handlers>
+            <Handler functionName="CharityConcert.songOnLoad" libraryName="cha_charityconcert.js" handlerUniqueId="{8b13ca70-48b9-4eba-9d4c-000000000053}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Song details." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

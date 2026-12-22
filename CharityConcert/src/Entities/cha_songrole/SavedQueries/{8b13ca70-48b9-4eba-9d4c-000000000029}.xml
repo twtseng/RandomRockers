@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{8b13ca70-48b9-4eba-9d4c-000000000029}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="cha_name" select="1" icon="1" preview="1">
+        <row name="result" id="cha_songroleid">
+          <cell name="cha_name" width="250" />
+          <cell name="cha_songid" width="180" />
+          <cell name="cha_roletype" width="180" />
+          <cell name="cha_finalperformerid" width="180" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="cha_songrole">
+          <attribute name="cha_songroleid" />
+          <attribute name="cha_name" />
+          <attribute name="cha_songid" />
+          <attribute name="cha_roletype" />
+          <attribute name="cha_finalperformerid" />
+          <order attribute="cha_name" descending="false" />
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="cha_name" operator="like" value="{0}" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Quick Find Song Roles" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

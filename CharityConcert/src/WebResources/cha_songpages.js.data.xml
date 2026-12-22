@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{8b13ca70-48b9-4eba-9d4c-000000000062}</WebResourceId>
+  <Name>cha_songpages.js</Name>
+  <DisplayName>Charity Concert song pages</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <IntroducedVersion>1.1.0.0</IntroducedVersion>
+  <FileName>/WebResources/cha_songpages.js</FileName>
+</WebResource>

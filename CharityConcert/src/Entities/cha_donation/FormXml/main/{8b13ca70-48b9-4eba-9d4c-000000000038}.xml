@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{8b13ca70-48b9-4eba-9d4c-000000000038}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="general" id="{8b13ca70-48b9-4eba-9d4c-000000000041}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="details" id="{8b13ca70-48b9-4eba-9d4c-000000000042}" showlabel="false" showbar="false" columns="1" labelwidth="150">
+                  <labels>
+                    <label description="Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000039}">
+                        <labels>
+                          <label description="Song" languagecode="1033" />
+                        </labels>
+                        <control id="cha_songid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="cha_songid" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{8b13ca70-48b9-4eba-9d4c-000000000040}">
+                        <labels>
+                          <label description="Amount" languagecode="1033" />
+                        </labels>
+                        <control id="cha_amount" classid="{533B9E00-756B-4312-95A0-DC888637AC78}" datafieldname="cha_amount" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Donation details." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

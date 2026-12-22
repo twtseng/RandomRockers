@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{fd129ea1-edba-4bd3-9e74-606c9891bb7d}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{e8f08f13-1472-47e5-b3d1-cba4e4d36347}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{74bbbe62-4d5e-4ae0-9576-7bf80a24bb38}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{534931d8-27f3-4bd2-af48-10453eba3a04}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="rr_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c573f67d-88e6-446b-aaaf-2939401bbd11}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7a97fe1f-037b-4ccb-9f60-69ba11706978}">
+                        <labels>
+                          <label description="Jam" languagecode="1033" />
+                        </labels>
+                        <control id="rr_jamid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_jamid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d5fd32d7-ab59-43ed-9c95-1f522f4fa33f}">
+                        <labels>
+                          <label description="Player" languagecode="1033" />
+                        </labels>
+                        <control id="rr_contactid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_contactid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0760f561-ebff-4a24-80bf-39522c38495e}">
+                        <labels>
+                          <label description="Player Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_playername" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="rr_playername" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d94c4745-ef33-4248-9824-700845069ed1}">
+                        <labels>
+                          <label description="Jam Administrator" languagecode="1033" />
+                        </labels>
+                        <control id="rr_isjamadmin" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="rr_isjamadmin" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{93da3ff3-cbe2-4890-9c60-4a7f539de283}">
+                        <labels>
+                          <label description="Participation Status" languagecode="1033" />
+                        </labels>
+                        <control id="rr_participationstatus" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="rr_participationstatus" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

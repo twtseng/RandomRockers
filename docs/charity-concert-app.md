@@ -1,5 +1,7 @@
 # Charity App Design
 
+A production app URL has not been verified for this project.
+
 ## Purpose
 
 A Microsoft Power Apps model-driven app named **Charity Concert**, backed by Dataverse, for organizing a charity jam session or concert. Participants propose songs, volunteer for musical roles, and record self-reported donations supporting songs. Organizers use donation rankings and performer availability to choose and finalize the setlist.

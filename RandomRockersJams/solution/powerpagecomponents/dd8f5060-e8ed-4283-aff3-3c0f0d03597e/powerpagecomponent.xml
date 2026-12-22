@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="dd8f5060-e8ed-4283-aff3-3c0f0d03597e">
+  <content>{"delete":false,"appendto":false,"entityname":"Jam Organizer - rr_jamplayplayer","write":false,"read":true,"scope":756150000,"append":false,"create":false,"entitylogicalname":"rr_jamplayplayer","adx_entitypermission_webrole":["24f7a7d5-b7a6-4a95-9103-5c9ef7eb8167"]}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Jam Organizer - rr_jamplayplayer</name>
+  <powerpagecomponenttype>18</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

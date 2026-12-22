@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="b70501dd-f1fc-f111-a2cc-000d3a5b412f">
+  <appmoduleuniquename>rr_JamOrganizer</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>rr_JamOrganizer</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_rr_JamOrganizer</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

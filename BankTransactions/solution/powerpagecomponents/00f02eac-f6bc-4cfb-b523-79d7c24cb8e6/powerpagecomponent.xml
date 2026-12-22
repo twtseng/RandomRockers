@@ -1,0 +1,47 @@
+<powerpagecomponent powerpagecomponentid="00f02eac-f6bc-4cfb-b523-79d7c24cb8e6">
+  <content>{
+  "copy": "{% fetchxml latestTransaction %}\r\n&lt;fetch count=\"1\"&gt;\r\n  &lt;entity name=\"rr_v2banktransaction\"&gt;\r\n    &lt;attribute name=\"modifiedon\" /&gt;\r\n    &lt;order attribute=\"modifiedon\" descending=\"true\" /&gt;\r\n  &lt;/entity&gt;\r\n&lt;/fetch&gt;\r\n{% endfetchxml %}\r\n\r\n&lt;h1&gt;Last Import&lt;/h1&gt;\r\n{% assign latest = latestTransaction.results.entities | first %}\r\n{% if latest %}\r\n&lt;p&gt;Last transaction update: &lt;time datetime=\"{{ latest.modifiedon | date_to_iso8601 }}\"&gt;{{ latest.modifiedon | date_to_iso8601 }}&lt;/time&gt;&lt;/p&gt;\r\n{% else %}\r\n&lt;p&gt;No transaction updates are available.&lt;/p&gt;\r\n{% endif %}\r\n",
+  "displayorder": 6,
+  "enablerating": false,
+  "enabletracking": false,
+  "excludefromsearch": false,
+  "hiddenfromsitemap": true,
+  "isroot": false,
+  "pagetemplateid": "e666a769-a9e1-4cb0-b53d-0123f536d979",
+  "parentpageid": "f079e7ec-2ff8-4521-83ab-21c41ae7e131",
+  "partialurl": "last-import",
+  "publishingstateid": "c3ffff9c-9c90-4f1e-9959-dc6893976ca8",
+  "rootwebpageid": "72800ce1-71d3-4f34-8398-a92fa1589ee1",
+  "sharedpageconfiguration": false,
+  "summary": "&lt;p&gt;This is a sample landing page designed to be a starting point for your website&lt;/p&gt;",
+  "title": "Last Import"
+}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Last Import</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>7dbf19df-cc03-42e8-98a3-fad42759e6c3</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <searchcontent>Last Import{% fetchxml latestTransaction %}
+&lt;fetch count="1"&gt;
+  &lt;entity name="rr_v2banktransaction"&gt;
+    &lt;attribute name="modifiedon" /&gt;
+    &lt;order attribute="modifiedon" descending="true" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+
+&lt;h1&gt;Last Import&lt;/h1&gt;
+{% assign latest = latestTransaction.results.entities | first %}
+{% if latest %}
+&lt;p&gt;Last transaction update: &lt;time datetime="{{ latest.modifiedon | date_to_iso8601 }}"&gt;{{ latest.modifiedon | date_to_iso8601 }}&lt;/time&gt;&lt;/p&gt;
+{% else %}
+&lt;p&gt;No transaction updates are available.&lt;/p&gt;
+{% endif %}
+Last Import</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

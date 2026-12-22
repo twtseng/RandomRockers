@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{8b13ca70-48b9-4eba-9d4c-000000000016}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="cha_title" select="1" icon="1" preview="1">
+        <row name="result" id="cha_songid">
+          <cell name="cha_title" width="250" />
+          <cell name="cha_artist" width="180" />
+          <cell name="cha_link" width="250" />
+          <cell name="cha_durmins" width="100" />
+          <cell name="cha_selected" width="180" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="cha_song">
+          <attribute name="cha_songid" />
+          <attribute name="cha_title" />
+          <attribute name="cha_artist" />
+          <attribute name="cha_link" />
+          <attribute name="cha_durmins" />
+          <attribute name="cha_selected" />
+          <order attribute="cha_title" descending="false" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="All Songs" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

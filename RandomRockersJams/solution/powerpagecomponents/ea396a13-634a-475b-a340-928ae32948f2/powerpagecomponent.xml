@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="ea396a13-634a-475b-a340-928ae32948f2">
+  <content>{"value":"rr_jamplayplayerid,rr_name,rr_playername,rr_playid,rr_contactid,_rr_playid_value,_rr_contactid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamplayplayer/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{ec9c5116-20e5-4b9d-8713-47634ec23ad4}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{8ba650dc-f714-4d88-acfc-1684a8fc5f87}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{1efaa6af-2fdf-405b-a274-2b4abed78ef7}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{4978dcf1-af40-4add-8b2b-7fa67939b68a}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="rr_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{30eb100d-03e0-4353-a103-eccce33074e3}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{060480b1-3d71-4f46-9138-b0a9286549c6}">
+                        <labels>
+                          <label description="Jam" languagecode="1033" />
+                        </labels>
+                        <control id="rr_jamid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_jamid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{dd05a112-6e45-4dd0-a965-f06d562b225c}">
+                        <labels>
+                          <label description="Jam Song" languagecode="1033" />
+                        </labels>
+                        <control id="rr_suggestionid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="rr_suggestionid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{943bcec3-02e4-43ef-ac3a-b6b5b0a575e6}">
+                        <labels>
+                          <label description="Started At" languagecode="1033" />
+                        </labels>
+                        <control id="rr_startedat" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="rr_startedat" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{99cdc784-fff2-44c4-9ec1-9ed71e079981}">
+                        <labels>
+                          <label description="Ended At" languagecode="1033" />
+                        </labels>
+                        <control id="rr_endedat" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="rr_endedat" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d5d6f487-8e42-48e8-8272-e0a325279779}">
+                        <labels>
+                          <label description="Duration (minutes)" languagecode="1033" />
+                        </labels>
+                        <control id="rr_durationmins" classid="{C3EFE0C3-0EC6-42BE-8349-CBD9079DFD8E}" datafieldname="rr_durationmins" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{fb603cb9-273b-4d30-885c-b2a9a9bd8858}">
+                        <labels>
+                          <label description="Duration Adjusted" languagecode="1033" />
+                        </labels>
+                        <control id="rr_durationadjusted" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="rr_durationadjusted" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

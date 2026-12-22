@@ -1,0 +1,12 @@
+<powerpagesites>
+  <powerpagesite powerpagesiteid="74b9281a-bda6-4f41-b766-db3db7dc6bcc">
+    <content>{"defaultlanguage":"e655930a-2ebd-40b6-87b4-647fd6ae0d9f","footerwebtemplateid":"6a4e7832-3c09-4249-ad5d-e4ff19dc99c4","headerwebtemplateid":"d03a8453-78fa-43f5-a208-d6ff823fb1ee","website_language":1033,"defaultbotconsumerid":"4b3df1ac-7efd-f111-a2ce-6045bd056801"}</content>
+    <datamodelversion>2.0</datamodelversion>
+    <enhancedauthorization>0</enhancedauthorization>
+    <iscustomizable>1</iscustomizable>
+    <name>Random Rockers - randomrockers</name>
+    <primarydomainname>randomrockers.powerappsportals.com</primarydomainname>
+    <statecode>0</statecode>
+    <statuscode>1</statuscode>
+  </powerpagesite>
+</powerpagesites>

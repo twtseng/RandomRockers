@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Entities />
+  <Roles />
+  <Workflows />
+  <WebResources />
+  <FieldSecurityProfiles />
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <CustomControls />
+  <SolutionPluginAssemblies />
+  <SdkMessageProcessingSteps />
+  <EntityDataProviders />
+  <AppModuleSiteMaps />
+  <AppModules />
+  <environmentvariabledefinitions>
+    <environmentvariabledefinition environmentvariabledefinitionid="{8b13ca70-48b9-4eba-9d4c-000000000091}" schemaname="cha_StartTime">
+      <description default="Concert-local start time in 24-hour HH:mm format, for example 19:30.">
+        <label description="Concert-local start time in 24-hour HH:mm format, for example 19:30." languagecode="1033" />
+      </description>
+      <displayname default="StartTime">
+        <label description="StartTime" languagecode="1033" />
+      </displayname>
+      <introducedversion>1.0.0.0</introducedversion>
+      <iscustomizable>1</iscustomizable>
+      <isrequired>0</isrequired>
+      <type>100000000</type>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition environmentvariabledefinitionid="{8b13ca70-48b9-4eba-9d4c-000000000092}" schemaname="cha_BandSwitchMins">
+      <defaultvalue>0</defaultvalue>
+      <description default="Nonnegative minutes between songs, with up to two decimal places.">
+        <label description="Nonnegative minutes between songs, with up to two decimal places." languagecode="1033" />
+      </description>
+      <displayname default="BandSwitchMins">
+        <label description="BandSwitchMins" languagecode="1033" />
+      </displayname>
+      <introducedversion>1.0.0.0</introducedversion>
+      <iscustomizable>1</iscustomizable>
+      <isrequired>0</isrequired>
+      <type>100000001</type>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition environmentvariabledefinitionid="{8b13ca70-48b9-4eba-9d4c-000000000050}" schemaname="cha_CurrentConcert">
+      <description default="Record ID of the current Concert. Set after creating a concert.">
+        <label description="Record ID of the current Concert. Set after creating a concert." languagecode="1033" />
+      </description>
+      <displayname default="Current Concert">
+        <label description="Current Concert" languagecode="1033" />
+      </displayname>
+      <introducedversion>1.0.0.0</introducedversion>
+      <iscustomizable>1</iscustomizable>
+      <isrequired>0</isrequired>
+      <type>100000000</type>
+    </environmentvariabledefinition>
+  </environmentvariabledefinitions>
+  <Languages>
+    <Language>1033</Language>
+  </Languages>
+</ImportExportXml>

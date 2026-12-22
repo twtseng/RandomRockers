@@ -1,0 +1,67 @@
+<powerpagecomponent powerpagecomponentid="a1b35431-8764-44bd-8a50-60cfaa877ee4">
+  <content>{
+  "copy": "{% fetchxml bankTransactions %}\n&lt;fetch mapping=\"logical\" version=\"1.0\" distinct=\"false\" count=\"20\"&gt;\n  &lt;entity name=\"rr_v2banktransaction\"&gt;\n    &lt;attribute name=\"rr_v2banktransactionid\"&gt;&lt;/attribute&gt;\n    &lt;attribute name=\"rr_description\"&gt;&lt;/attribute&gt;\n    &lt;attribute name=\"rr_expenseamount\"&gt;&lt;/attribute&gt;\n    &lt;attribute name=\"rr_date\"&gt;&lt;/attribute&gt;\n    &lt;filter type=\"and\"&gt;\n      &lt;condition attribute=\"rr_expenseamount\" operator=\"gt\" value=\"0\"&gt;&lt;/condition&gt;\n    &lt;/filter&gt;\n    &lt;order attribute=\"rr_date\" descending=\"true\"&gt;&lt;/order&gt;\n  &lt;/entity&gt;\n&lt;/fetch&gt;\n{% endfetchxml %}\n\n&lt;table class=\"table table-striped table-bordered\" aria-label=\"Bank Transactions from Last 30 Days\"&gt;\n  &lt;thead&gt;\n    &lt;tr&gt;\n      &lt;th scope=\"col\"&gt;Date&lt;/th&gt;\n      &lt;th scope=\"col\"&gt;Amount&lt;/th&gt;\n      &lt;th scope=\"col\"&gt;Description&lt;/th&gt;\n    &lt;/tr&gt;\n  &lt;/thead&gt;\n  &lt;tbody&gt;\n    {% for txn in bankTransactions.results.entities %}\n    &lt;tr&gt;\n      &lt;td&gt;{{ txn.rr_date | date: 'MM/dd/yy' }}&lt;/td&gt;\n      &lt;td&gt;{{ txn.rr_expenseamount | format: 'N2', 'en-US'  }}&lt;/td&gt;\n      &lt;td&gt;{{ txn.rr_description | escape }}&lt;/td&gt;\n    &lt;/tr&gt;\n    {% endfor %}\n  &lt;/tbody&gt;\n&lt;/table&gt;\n&lt;div class=\"row sectionBlockLayout text-start\" style=\"display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;\"&gt;\n  &lt;div class=\"container\" style=\"padding: 0px; display: flex; flex-wrap: wrap;\"&gt;&lt;div class=\"col-lg-12 columnBlockLayout\" style=\"flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;\"&gt;&lt;/div&gt;&lt;/div&gt;\n&lt;/div&gt;\n",
+  "displayorder": 6,
+  "enablerating": false,
+  "enabletracking": false,
+  "excludefromsearch": false,
+  "hiddenfromsitemap": true,
+  "isroot": false,
+  "pagetemplateid": "e666a769-a9e1-4cb0-b53d-0123f536d979",
+  "parentpageid": "f079e7ec-2ff8-4521-83ab-21c41ae7e131",
+  "partialurl": "Recent",
+  "publishingstateid": "c3ffff9c-9c90-4f1e-9959-dc6893976ca8",
+  "rootwebpageid": "05c9401e-568e-4c1b-9a58-e515495f2be6",
+  "sharedpageconfiguration": false,
+  "summary": "&lt;p&gt;This is a sample landing page designed to be a starting point for your website&lt;/p&gt;",
+  "title": "Recent"
+}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Recent</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>7dbf19df-cc03-42e8-98a3-fad42759e6c3</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <searchcontent>Recent{% fetchxml bankTransactions %}
+&lt;fetch mapping="logical" version="1.0" distinct="false" count="20"&gt;
+  &lt;entity name="rr_v2banktransaction"&gt;
+    &lt;attribute name="rr_v2banktransactionid"&gt;&lt;/attribute&gt;
+    &lt;attribute name="rr_description"&gt;&lt;/attribute&gt;
+    &lt;attribute name="rr_expenseamount"&gt;&lt;/attribute&gt;
+    &lt;attribute name="rr_date"&gt;&lt;/attribute&gt;
+    &lt;filter type="and"&gt;
+      &lt;condition attribute="rr_expenseamount" operator="gt" value="0"&gt;&lt;/condition&gt;
+    &lt;/filter&gt;
+    &lt;order attribute="rr_date" descending="true"&gt;&lt;/order&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+
+&lt;table class="table table-striped table-bordered" aria-label="Bank Transactions from Last 30 Days"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Date&lt;/th&gt;
+      &lt;th scope="col"&gt;Amount&lt;/th&gt;
+      &lt;th scope="col"&gt;Description&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    {% for txn in bankTransactions.results.entities %}
+    &lt;tr&gt;
+      &lt;td&gt;{{ txn.rr_date | date: 'MM/dd/yy' }}&lt;/td&gt;
+      &lt;td&gt;{{ txn.rr_expenseamount | format: 'N2', 'en-US'  }}&lt;/td&gt;
+      &lt;td&gt;{{ txn.rr_description | escape }}&lt;/td&gt;
+    &lt;/tr&gt;
+    {% endfor %}
+  &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;div class="row sectionBlockLayout text-start" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;"&gt;
+  &lt;div class="container" style="padding: 0px; display: flex; flex-wrap: wrap;"&gt;&lt;div class="col-lg-12 columnBlockLayout" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+Recent</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

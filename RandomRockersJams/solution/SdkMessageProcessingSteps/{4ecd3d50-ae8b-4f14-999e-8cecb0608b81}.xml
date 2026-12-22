@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="JamOrganizer.Plugins.JamCommands: Create of rr_jamcommand" SdkMessageProcessingStepId="{4ecd3d50-ae8b-4f14-999e-8cecb0608b81}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>9ebdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeName>JamOrganizer.Plugins.JamCommands, JamOrganizer.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=6c477f9005a2d88d</PluginTypeName>
+  <PluginTypeId>e23771c6-f3fc-f111-a2ce-70a8a5b12686</PluginTypeId>
+  <PrimaryEntity>rr_jamcommand</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>1</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <SdkMessageProcessingStepImages />
+</SdkMessageProcessingStep>

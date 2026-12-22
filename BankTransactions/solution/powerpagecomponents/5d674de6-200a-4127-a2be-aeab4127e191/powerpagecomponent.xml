@@ -1,0 +1,12 @@
+<powerpagecomponent powerpagecomponentid="5d674de6-200a-4127-a2be-aeab4127e191">
+  <content>{"enablerating":false,"enabletracking":false,"excludefromsearch":true,"hiddenfromsitemap":true,"isroot":true,"pagetemplateid":"e666a769-a9e1-4cb0-b53d-0123f536d979","parentpageid":"f079e7ec-2ff8-4521-83ab-21c41ae7e131","partialurl":"access-denied","publishingstateid":"c3ffff9c-9c90-4f1e-9959-dc6893976ca8","sharedpageconfiguration":false}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Access Denied</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <searchcontent>Access Denied</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

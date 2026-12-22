@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppModule>
+  <UniqueName>cha_CharityConcert</UniqueName>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <WebResourceId>8b13ca70-48b9-4eba-9d4c-000000000047</WebResourceId>
+  <OptimizedFor />
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <FormFactor>1</FormFactor>
+  <ClientType>4</ClientType>
+  <NavigationType>0</NavigationType>
+  <AppModuleComponents>
+    <AppModuleComponent type="1" schemaName="cha_concert" />
+    <AppModuleComponent type="1" schemaName="cha_song" />
+    <AppModuleComponent type="1" schemaName="cha_songrole" />
+    <AppModuleComponent type="1" schemaName="cha_rolevolunteer" />
+    <AppModuleComponent type="1" schemaName="cha_donation" />
+    <AppModuleComponent type="61" id="{8b13ca70-48b9-4eba-9d4c-000000000060}" />
+    <AppModuleComponent type="61" id="{8b13ca70-48b9-4eba-9d4c-000000000061}" />
+    <AppModuleComponent type="62" schemaName="cha_CharityConcert" />
+  </AppModuleComponents>
+  <AppModuleRoleMaps>
+    <Role id="{8b13ca70-48b9-4eba-9d4c-000000000080}" />
+    <Role id="{8b13ca70-48b9-4eba-9d4c-000000000081}" />
+  </AppModuleRoleMaps>
+  <LocalizedNames>
+    <LocalizedName description="Charity Concert" languagecode="1033" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description description="Organize charity concert songs, volunteers, performers, and self-reported donations." languagecode="1033" />
+  </Descriptions>
+</AppModule>

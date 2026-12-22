@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="6a347eee-b3f4-4d12-bf79-c46505766005">
+  <content>{"value":"rr_jamsongroleid,rr_name,rr_role,rr_songid,_rr_songid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamsongrole/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

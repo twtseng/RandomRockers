@@ -1,0 +1,29 @@
+:root { font-family: Arial, sans-serif; color: #242424; background: #fafafa; color-scheme: light; }
+body { margin: 0; }
+main { padding: 24px; max-width: 1500px; margin: auto; }
+h1 { margin-top: 0; font-size: 26px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+input, button, select { font: inherit; padding: 8px; border: 1px solid #707070; border-radius: 4px; background: white; color: inherit; }
+button { cursor: pointer; }
+button:hover { background: #edf3fa; }
+:focus-visible { outline: 3px solid #005a9e; outline-offset: 2px; }
+:disabled { cursor: default; opacity: .65; }
+#status { min-height: 24px; }
+#status.error { color: #a4262c; }
+.song-list { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: 60%; line-height: 1.2; }
+th, td { padding: 4px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid #ddd; }
+table input, table button, table select { padding: 2px 4px; }
+.order-buttons { display: inline-flex; gap: 2px; margin-left: 4px; }
+thead th { background: #edf3fa; }
+tbody th { min-width: 180px; }
+.artist, .assignment { display: block; font-size: inherit; font-weight: normal; color: #555; margin-top: 2px; }
+.role-slot { display: block; margin-bottom: 4px; }
+.role-slot:last-child { margin-bottom: 0; }
+.role-slot label { display: flex; align-items: center; gap: 3px; }
+.volunteer-list { list-style: none; margin: 3px 0 0; padding: 0; }
+.volunteer-list li { margin: 0; padding: 1px 3px; }
+.volunteer-selected { font-weight: bold; color: #14532d; background: #e6f4ea; border-left: 3px solid #237a3b; }
+input[type="checkbox"] { width: 12px; height: 12px; margin: 0; padding: 0; accent-color: #005a9e; }
+select { max-width: 260px; width: 100%; margin-top: 2px; }
+@media (max-width: 600px) { main { padding: 12px; } th, td { padding: 4px; } }

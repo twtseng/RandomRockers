@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Song Volunteering</title>
+  <link rel="stylesheet" href="cha_songpages.css">
+  <script src="cha_songpages.js" defer></script>
+  <script src="cha_setlist.js" defer></script>
+</head>
+<body data-mode="volunteer">
+  <main>
+    <h1>Song Volunteering</h1>
+    <p id="concert"></p>
+    <p>Selected songs appear in concert order with PlayOrder, EstStartTime, and DurMins to help you plan your availability.
+      Times include the estimated performer-switch interval. Unselected proposals appear afterward without a scheduled start.</p>
+    <p id="timing"></p>
+    <p>Check a role to volunteer, or uncheck to withdraw. Everyone who volunteered is listed on a separate line;
+      the selected performer is highlighted. You can uncheck your own volunteering before finalization, even if selected;
+      withdrawing clears your performer selection. Filled roles remain closed to new volunteers until an organizer clears the selection.</p>
+    <div class="toolbar">
+      <label for="search">Find a song</label>
+      <input id="search" type="search" placeholder="Title or artist">
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="warnings" role="status" aria-live="polite"></div>
+    <div id="songs" class="song-list" aria-busy="true"></div>
+  </main>
+</body>
+</html>

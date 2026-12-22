@@ -1,0 +1,24 @@
+<powerpagecomponent powerpagecomponentid="c7fe6276-f296-4c28-9c31-d0c2fbc47bc1">
+  <content>{
+  "append": false,
+  "appendto": false,
+  "create": false,
+  "delete": false,
+  "entitylogicalname": "rr_v2banktransaction",
+  "entityname": "BankTransactionPerms",
+  "read": true,
+  "scope": 756150000,
+  "write": false,
+  "adx_entitypermission_webrole": [
+    "5630bcd4-e4a6-444b-873a-f93b3d3d4d90"
+  ]
+}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>BankTransactionPerms</name>
+  <powerpagecomponenttype>18</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="0229f1ad-8104-4cb9-a7f8-754000d7a618">
+  <content>{"delete":false,"appendto":true,"entityname":"Jam Organizer - Self","write":false,"read":true,"scope":756150004,"append":false,"create":false,"entitylogicalname":"contact","adx_entitypermission_webrole":["24f7a7d5-b7a6-4a95-9103-5c9ef7eb8167"]}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Jam Organizer - Self</name>
+  <powerpagecomponenttype>18</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

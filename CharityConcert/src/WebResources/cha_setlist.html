@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concert Set List</title>
+  <link rel="stylesheet" href="cha_songpages.css">
+  <script src="cha_songpages.js" defer></script>
+  <script src="cha_setlist.js" defer></script>
+</head>
+<body data-mode="setlist">
+  <main>
+    <h1>Concert Set List</h1>
+    <p id="concert"></p>
+    <p id="timing"></p>
+    <p>Selected songs in performance order. Organizers can use Up and Down to swap neighboring songs; changes save automatically.
+      PlayOrder is assigned automatically where needed.
+      EstStartTime is calculated live in concert-local time, including performer switches between songs.
+      Each role shows its selected performer; unfilled roles are marked Not selected.</p>
+    <div class="toolbar">
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="warnings" role="status" aria-live="polite"></div>
+    <div id="setlist" class="song-list" aria-busy="true"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="6e294e2e-2bc5-4a7b-99a1-61155d44b409">
+  <content>{"value":"rr_jamknowledgeid,rr_name,rr_contactid,rr_songroleid,_rr_contactid_value,_rr_songroleid_value"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamknowledge/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

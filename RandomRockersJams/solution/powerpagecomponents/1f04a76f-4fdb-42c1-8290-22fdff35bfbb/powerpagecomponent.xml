@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="1f04a76f-4fdb-42c1-8290-22fdff35bfbb">
+  <content>{"delete":false,"appendto":false,"entityname":"Jam Organizer - Own Commands","write":false,"read":true,"scope":756150001,"append":true,"create":true,"entitylogicalname":"rr_jamcommand","contactrelationship":"rr_Contact_JamCommand","adx_entitypermission_webrole":["24f7a7d5-b7a6-4a95-9103-5c9ef7eb8167"]}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Jam Organizer - Own Commands</name>
+  <powerpagecomponenttype>18</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

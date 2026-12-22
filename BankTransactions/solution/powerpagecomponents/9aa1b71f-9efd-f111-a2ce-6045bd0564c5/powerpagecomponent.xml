@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="9aa1b71f-9efd-f111-a2ce-6045bd0564c5">
+  <content>{"botschemaname":"cr21a_f0494b50-d57f-4749-809f-6134c2a9bf75","configjson":"{\"skillConfigViewName\":\"Bank Transactions bot Answers\"}"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Bot Consumer</name>
+  <powerpagecomponenttype>27</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

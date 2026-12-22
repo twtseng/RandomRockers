@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="JamOrganizer.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=6c477f9005a2d88d" PluginAssemblyId="fbf13f01-8ee7-479f-84c7-db9a5ed890fe" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <FileName>/PluginAssemblies/JamOrganizerPlugins-FBF13F01-8EE7-479F-84C7-DB9A5ED890FE/JamOrganizerPlugins.dll</FileName>
+  <PluginTypes>
+    <PluginType AssemblyQualifiedName="JamOrganizer.Plugins.JamCommands, JamOrganizer.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=6c477f9005a2d88d" PluginTypeId="e23771c6-f3fc-f111-a2ce-70a8a5b12686" Name="JamOrganizer.Plugins.JamCommands">
+      <FriendlyName>Jam Organizer commands</FriendlyName>
+    </PluginType>
+  </PluginTypes>
+</PluginAssembly>

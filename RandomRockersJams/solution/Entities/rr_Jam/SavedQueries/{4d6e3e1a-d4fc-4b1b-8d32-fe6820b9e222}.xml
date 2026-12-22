@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{4d6e3e1a-d4fc-4b1b-8d32-fe6820b9e222}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="rr_name" select="1" icon="1" preview="1">
+        <row name="result" id="rr_jamid">
+          <cell name="rr_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="rr_jam">
+          <attribute name="rr_jamid" />
+          <attribute name="rr_name" />
+          <attribute name="createdon" />
+          <order attribute="rr_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Inactive Jams" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

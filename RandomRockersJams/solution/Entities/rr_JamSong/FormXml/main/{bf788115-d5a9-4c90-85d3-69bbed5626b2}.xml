@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{bf788115-d5a9-4c90-85d3-69bbed5626b2}</formid>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{5e5d5ea7-602a-42eb-bf87-e21fb3bd0dfe}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{413dbb7a-53e6-4710-a4ca-5c599a9aad17}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{f7085025-a1bc-4eff-a074-1e2c06579830}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="rr_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="rr_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{2f607e9c-e8de-4abf-b425-cae3fa9fca9c}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{3ece0fcc-6688-4472-9b69-ac054e5a419f}">
+                        <labels>
+                          <label description="Artist" languagecode="1033" />
+                        </labels>
+                        <control id="rr_artist" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="rr_artist" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e43a77a7-9893-4614-b9ff-7acd11a35431}">
+                        <labels>
+                          <label description="Video Link" languagecode="1033" />
+                        </labels>
+                        <control id="rr_link" classid="{71716B6C-711E-476C-8AB8-5D11542BFB47}" datafieldname="rr_link" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{49bb0174-ca6e-4e27-b595-4549eb4a8f9e}">
+                        <labels>
+                          <label description="Duration (minutes)" languagecode="1033" />
+                        </labels>
+                        <control id="rr_durmins" classid="{C3EFE0C3-0EC6-42BE-8349-CBD9079DFD8E}" datafieldname="rr_durmins" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

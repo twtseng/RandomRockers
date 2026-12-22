@@ -1,0 +1,14 @@
+<powerpagecomponent powerpagecomponentid="2693a01b-0cd2-48e9-8ec6-eb7cb20c8a19">
+  <content>{"display_name":"Mobile Header","type":756150001,"value":"&lt;a href=\"~/\"&gt;&lt;img src=\"/Logo-sm-64.png\" alt=\"Contoso Limited\" style=\"width: auto; height: 32px; margin: 0 10px;\"&gt;\r\n  &lt;h1 class=\"siteTitle custom-sitetitle\"&gt;Company name&lt;/h1&gt;\r\n&lt;/a&gt;"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Mobile Header</name>
+  <powerpagecomponenttype>7</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>7dbf19df-cc03-42e8-98a3-fad42759e6c3</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

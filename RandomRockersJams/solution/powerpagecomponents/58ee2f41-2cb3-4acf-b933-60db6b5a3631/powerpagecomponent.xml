@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="58ee2f41-2cb3-4acf-b933-60db6b5a3631">
+  <content>{"value":"rr_jamid,rr_name,rr_plannedstart,rr_startedat,rr_jamstatus"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jam/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

@@ -1,0 +1,209 @@
+<powerpagecomponent powerpagecomponentid="5f6dfbd3-eba9-42b9-b3ed-ad58a31f0aa1">
+  <content>{
+  "copy": "{% fetchxml bankdata %}\n&lt;fetch mapping=\"logical\" aggregate=\"true\"&gt;\n  &lt;entity name=\"rr_v2banktransaction\"&gt;\n    &lt;attribute name=\"rr_expenseamount\" aggregate=\"sum\" alias=\"totalexpense\" /&gt;\n    &lt;attribute name=\"rr_yearmonth\" groupby=\"true\" alias=\"yearmonth\" /&gt;\n    &lt;attribute name=\"rr_category\" groupby=\"true\" alias=\"category\" /&gt;\n    &lt;filter type='and'&gt;\n      &lt;condition attribute='rr_category' operator='ne' value='Transfer'&gt;&lt;/condition&gt;\n      &lt;condition attribute='rr_category' operator='ne' value='Income'&gt;&lt;/condition&gt;\n      &lt;condition attribute=\"rr_expenseamount\" operator=\"gt\" value=\"0\"&gt;&lt;/condition&gt;\n    &lt;/filter&gt;\n    &lt;order alias=\"yearmonth\" descending=\"true\" /&gt;\n    &lt;order alias=\"category\" descending=\"false\" /&gt;\n  &lt;/entity&gt;\n&lt;/fetch&gt;\n{% endfetchxml %}\n\n&lt;script id=\"bankData\" type=\"application/json\"&gt;\n  {\n    \"entities\": [\n      {% for row in bankdata.results.entities %}\n        {\n          \"yearmonth\": \"{{ row.yearmonth | default: '' }}\",\n          \"category\":  \"{{ row.category  | default: '' | escape }}\",\n          \"totalexpense\": {{ row.totalexpense | default: 0 | plus: 0 }}\n        }{% unless forloop.last %},{% endunless %}\n      {% endfor %}\n    ]\n  }\n&lt;/script&gt;\n\n&lt;!-- Example filter controls --&gt;\n&lt;select id=\"monthSelect\"&gt;\n  &lt;option value=\"\"&gt;(All Months)&lt;/option&gt;\n&lt;/select&gt;\n\n&lt;select id=\"categorySelect\"&gt;\n  &lt;option value=\"\"&gt;(All Categories)&lt;/option&gt;\n&lt;/select&gt;\n\n&lt;div id=\"summary\"&gt;&lt;/div&gt;\n&lt;table id=\"grid\" class=\"table\"&gt;\n  &lt;thead&gt;\n    &lt;tr&gt;\n      &lt;th&gt;Month&lt;/th&gt;\n      &lt;th&gt;Category&lt;/th&gt;\n      &lt;th&gt;Total Expense&lt;/th&gt;\n    &lt;/tr&gt;\n  &lt;/thead&gt;\n  &lt;tbody&gt;&lt;/tbody&gt;\n&lt;/table&gt;\n\n&lt;script&gt;\n  (function () {\n    let rows = [];        // full dataset loaded once\n    let filtered = [];    // current filtered view\n\n    // DOM\n    const monthSelect = document.getElementById('monthSelect');\n    const categorySelect = document.getElementById('categorySelect');\n    const gridBody = document.querySelector('#grid tbody');\n    const summary = document.getElementById('summary');\n\n    // Read JSON emitted by Liquid\n    function readInitialJson() {\n      const script = document.getElementById('bankData');\n      if (!script) return [];\n      try {\n        const payload = JSON.parse(script.textContent || '{}');\n        return Array.isArray(payload.entities) ? payload.entities : [];\n      } catch (e) {\n        console.error('Failed to parse bankData JSON', e);\n        return [];\n      }\n    }\n\n    // Populate dropdowns from data\n  function populateFilters(data) {\n    const months = Array.from(new Set(\n      data.map(r =&gt; r.yearmonth).filter(Boolean)\n    )).sort(); // ascending order\n\n    const categories = Array.from(new Set(\n      data.map(r =&gt; r.category).filter(Boolean)\n    )).sort();\n\n    // Build month options\n    monthSelect.innerHTML =\n      `&lt;option value=\"\"&gt;(All Months)&lt;/option&gt;` +\n      months.map(m =&gt; `&lt;option value=\"${m}\"&gt;${m}&lt;/option&gt;`).join('');\n\n    // Build category options\n    categorySelect.innerHTML =\n      `&lt;option value=\"\"&gt;(All Categories)&lt;/option&gt;` +\n      categories.map(c =&gt; `&lt;option value=\"${c}\"&gt;${c}&lt;/option&gt;`).join('');\n\n    // Default to first (most recent) month if available\n    if (months.length &gt; 0) {\n      // months are sorted ascending, so most recent is last\n      monthSelect.value = months[months.length - 1];\n    } else {\n      monthSelect.value = \"\";\n    }\n  }\n\n\n    // Apply filters\n    function applyFilters() {\n      const m = monthSelect.value;\n      const c = categorySelect.value;\n\n      filtered = rows.filter(r =&gt; {\n        const mOk = !m || r.yearmonth === m;\n        const cOk = !c || r.category === c;\n        return mOk &amp;&amp; cOk;\n      });\n\n      renderTable(filtered);\n      renderSummary(filtered);\n    }\n\n   // Securely render table rows sorted by descending totalexpense\n   function renderTable(data) {\n     // Defensive copy and sort by totalexpense descending\n     var sorted = data.slice().sort(function(a, b) {\n       // Ensure numbers, fallback to 0\n       var ta = Number(a.totalexpense ?? 0);\n       var tb = Number(b.totalexpense ?? 0);\n       return tb - ta;\n     });\n     gridBody.innerHTML = sorted.map(function(r) {\n       // Escape category and yearmonth for safety\n       var yearmonth = String(r.yearmonth ?? '').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');\n       var category = String(r.category ?? '').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');\n       var total = formatCurrency(Number(r.totalexpense ?? 0));\n       return (\n         '&lt;tr&gt;' +\n           '&lt;td&gt;' + yearmonth + '&lt;/td&gt;' +\n           '&lt;td&gt;' + category + '&lt;/td&gt;' +\n           '&lt;td class=\"text-left\"&gt;' + total + '&lt;/td&gt;' +\n         '&lt;/tr&gt;'\n       );\n     }).join('');\n   }\n\n\n    // Summary (count and total)\n    function renderSummary(data) {\n      const count = data.length;\n      const total = data.reduce((sum, r) =&gt; sum + Number(r.totalexpense ?? 0), 0);\n      summary.textContent = `${count} group${count === 1 ? '' : 's'} | ${formatCurrency(total)} total`;\n    }\n\n    function formatCurrency(n) {\n      return n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });\n    }\n\n    function wireEvents() {\n      monthSelect.addEventListener('change', applyFilters);\n      categorySelect.addEventListener('change', applyFilters);\n    }\n\n    // Init\n    function init() {\n      rows = readInitialJson();       // ✅ one read; no network calls\n      populateFilters(rows);\n      applyFilters();\n      wireEvents();\n    }\n\n    document.addEventListener('DOMContentLoaded', init);\n  })();\n&lt;/script&gt;\n&lt;div class=\"row sectionBlockLayout text-start\" style=\"display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;\"&gt;\n  &lt;div class=\"container\" style=\"padding: 0px; display: flex; flex-wrap: wrap;\"&gt;&lt;div class=\"col-lg-12 columnBlockLayout\" style=\"flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;\"&gt;&lt;/div&gt;&lt;/div&gt;\n&lt;/div&gt;\n&lt;div style=\"font-size: 10px; text-align: right;\"&gt;Random Rockers v2&lt;/div&gt;\n&lt;nav aria-label=\"Bank pages\"&gt;&lt;a href=\"/Recent/\"&gt;Recent transactions&lt;/a&gt; | &lt;a href=\"/last-import/\"&gt;Last import&lt;/a&gt;&lt;/nav&gt;\n",
+  "displayorder": 1,
+  "enablerating": false,
+  "enabletracking": false,
+  "excludefromsearch": false,
+  "feedbackpolicy": 756150005,
+  "hiddenfromsitemap": false,
+  "isroot": false,
+  "pagetemplateid": "e666a769-a9e1-4cb0-b53d-0123f536d979",
+  "partialurl": "/",
+  "publishingstateid": "c3ffff9c-9c90-4f1e-9959-dc6893976ca8",
+  "rootwebpageid": "f079e7ec-2ff8-4521-83ab-21c41ae7e131",
+  "sharedpageconfiguration": false,
+  "summary": "&lt;p&gt;This is a sample landing page for you to start creating your website.&lt;/p&gt;",
+  "title": "Home"
+}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Home</name>
+  <powerpagecomponenttype>2</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>769196f0-7c39-4dd8-9520-eea77492c487</powerpagesiteid>
+  </powerpagesiteid>
+  <powerpagesitelanguageid>
+    <powerpagesitelanguageid>7dbf19df-cc03-42e8-98a3-fad42759e6c3</powerpagesitelanguageid>
+  </powerpagesitelanguageid>
+  <searchcontent>Home{% fetchxml bankdata %}
+&lt;fetch mapping="logical" aggregate="true"&gt;
+  &lt;entity name="rr_v2banktransaction"&gt;
+    &lt;attribute name="rr_expenseamount" aggregate="sum" alias="totalexpense" /&gt;
+    &lt;attribute name="rr_yearmonth" groupby="true" alias="yearmonth" /&gt;
+    &lt;attribute name="rr_category" groupby="true" alias="category" /&gt;
+    &lt;filter type='and'&gt;
+      &lt;condition attribute='rr_category' operator='ne' value='Transfer'&gt;&lt;/condition&gt;
+      &lt;condition attribute='rr_category' operator='ne' value='Income'&gt;&lt;/condition&gt;
+      &lt;condition attribute="rr_expenseamount" operator="gt" value="0"&gt;&lt;/condition&gt;
+    &lt;/filter&gt;
+    &lt;order alias="yearmonth" descending="true" /&gt;
+    &lt;order alias="category" descending="false" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+
+&lt;script id="bankData" type="application/json"&gt;
+  {
+    "entities": [
+      {% for row in bankdata.results.entities %}
+        {
+          "yearmonth": "{{ row.yearmonth | default: '' }}",
+          "category":  "{{ row.category  | default: '' | escape }}",
+          "totalexpense": {{ row.totalexpense | default: 0 | plus: 0 }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+&lt;/script&gt;
+
+&lt;!-- Example filter controls --&gt;
+&lt;select id="monthSelect"&gt;
+  &lt;option value=""&gt;(All Months)&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;select id="categorySelect"&gt;
+  &lt;option value=""&gt;(All Categories)&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;div id="summary"&gt;&lt;/div&gt;
+&lt;table id="grid" class="table"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Month&lt;/th&gt;
+      &lt;th&gt;Category&lt;/th&gt;
+      &lt;th&gt;Total Expense&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;script&gt;
+  (function () {
+    let rows = [];        // full dataset loaded once
+    let filtered = [];    // current filtered view
+
+    // DOM
+    const monthSelect = document.getElementById('monthSelect');
+    const categorySelect = document.getElementById('categorySelect');
+    const gridBody = document.querySelector('#grid tbody');
+    const summary = document.getElementById('summary');
+
+    // Read JSON emitted by Liquid
+    function readInitialJson() {
+      const script = document.getElementById('bankData');
+      if (!script) return [];
+      try {
+        const payload = JSON.parse(script.textContent || '{}');
+        return Array.isArray(payload.entities) ? payload.entities : [];
+      } catch (e) {
+        console.error('Failed to parse bankData JSON', e);
+        return [];
+      }
+    }
+
+    // Populate dropdowns from data
+  function populateFilters(data) {
+    const months = Array.from(new Set(
+      data.map(r =&gt; r.yearmonth).filter(Boolean)
+    )).sort(); // ascending order
+
+    const categories = Array.from(new Set(
+      data.map(r =&gt; r.category).filter(Boolean)
+    )).sort();
+
+    // Build month options
+    monthSelect.innerHTML =
+      `&lt;option value=""&gt;(All Months)&lt;/option&gt;` +
+      months.map(m =&gt; `&lt;option value="${m}"&gt;${m}&lt;/option&gt;`).join('');
+
+    // Build category options
+    categorySelect.innerHTML =
+      `&lt;option value=""&gt;(All Categories)&lt;/option&gt;` +
+      categories.map(c =&gt; `&lt;option value="${c}"&gt;${c}&lt;/option&gt;`).join('');
+
+    // Default to first (most recent) month if available
+    if (months.length &gt; 0) {
+      // months are sorted ascending, so most recent is last
+      monthSelect.value = months[months.length - 1];
+    } else {
+      monthSelect.value = "";
+    }
+  }
+
+
+    // Apply filters
+    function applyFilters() {
+      const m = monthSelect.value;
+      const c = categorySelect.value;
+
+      filtered = rows.filter(r =&gt; {
+        const mOk = !m || r.yearmonth === m;
+        const cOk = !c || r.category === c;
+        return mOk &amp;&amp; cOk;
+      });
+
+      renderTable(filtered);
+      renderSummary(filtered);
+    }
+
+   // Securely render table rows sorted by descending totalexpense
+   function renderTable(data) {
+     // Defensive copy and sort by totalexpense descending
+     var sorted = data.slice().sort(function(a, b) {
+       // Ensure numbers, fallback to 0
+       var ta = Number(a.totalexpense ?? 0);
+       var tb = Number(b.totalexpense ?? 0);
+       return tb - ta;
+     });
+     gridBody.innerHTML = sorted.map(function(r) {
+       // Escape category and yearmonth for safety
+       var yearmonth = String(r.yearmonth ?? '').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');
+       var category = String(r.category ?? '').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');
+       var total = formatCurrency(Number(r.totalexpense ?? 0));
+       return (
+         '&lt;tr&gt;' +
+           '&lt;td&gt;' + yearmonth + '&lt;/td&gt;' +
+           '&lt;td&gt;' + category + '&lt;/td&gt;' +
+           '&lt;td class="text-left"&gt;' + total + '&lt;/td&gt;' +
+         '&lt;/tr&gt;'
+       );
+     }).join('');
+   }
+
+
+    // Summary (count and total)
+    function renderSummary(data) {
+      const count = data.length;
+      const total = data.reduce((sum, r) =&gt; sum + Number(r.totalexpense ?? 0), 0);
+      summary.textContent = `${count} group${count === 1 ? '' : 's'} | ${formatCurrency(total)} total`;
+    }
+
+    function formatCurrency(n) {
+      return n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+    }
+
+    function wireEvents() {
+      monthSelect.addEventListener('change', applyFilters);
+      categorySelect.addEventListener('change', applyFilters);
+    }
+
+    // Init
+    function init() {
+      rows = readInitialJson();       // ✅ one read; no network calls
+      populateFilters(rows);
+      applyFilters();
+      wireEvents();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  })();
+&lt;/script&gt;
+&lt;div class="row sectionBlockLayout text-start" style="display: flex; flex-wrap: wrap; margin: 0px; min-height: auto; padding: 8px;"&gt;
+  &lt;div class="container" style="padding: 0px; display: flex; flex-wrap: wrap;"&gt;&lt;div class="col-lg-12 columnBlockLayout" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 250px;"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div style="font-size: 10px; text-align: right;"&gt;Random Rockers v2&lt;/div&gt;
+&lt;nav aria-label="Bank pages"&gt;&lt;a href="/Recent/"&gt;Recent transactions&lt;/a&gt; | &lt;a href="/last-import/"&gt;Last import&lt;/a&gt;&lt;/nav&gt;
+Home</searchcontent>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>

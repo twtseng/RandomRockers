@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<SdkMessageProcessingStep Name="Bank transaction file import (preoperation update)" SdkMessageProcessingStepId="{bb3ab9ae-7cfd-f111-a2ce-6045bd056801}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SdkMessageId>20bebb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
+  <PluginTypeName>RandomRockersV2Plugin.ImportBankTransactionFile, RandomRockersV2Plugin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=caf4c2eb665476b8</PluginTypeName>
+  <PluginTypeId>e6db6962-7cfd-f111-a2ce-6045bd056230</PluginTypeId>
+  <PrimaryEntity>rr_v2banktransactionfile</PrimaryEntity>
+  <AsyncAutoDelete>0</AsyncAutoDelete>
+  <Description>Extracts text and upserts transactions when a source file is uploaded.</Description>
+  <FilteringAttributes>rr_attachment</FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
+  <InvocationSource>1</InvocationSource>
+  <Mode>0</Mode>
+  <Rank>1</Rank>
+  <EventHandlerTypeCode>4602</EventHandlerTypeCode>
+  <Stage>20</Stage>
+  <IsCustomizable>1</IsCustomizable>
+  <IsHidden>0</IsHidden>
+  <SupportedDeployment>0</SupportedDeployment>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <SdkMessageProcessingStepImages />
+</SdkMessageProcessingStep>

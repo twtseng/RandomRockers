@@ -1,0 +1,11 @@
+<powerpagecomponent powerpagecomponentid="f7539830-a335-456b-bd07-1fff13477f2f">
+  <content>{"value":"rr_jamsongid,rr_name,rr_artist,rr_link,rr_durmins"}</content>
+  <iscustomizable>1</iscustomizable>
+  <name>Webapi/rr_jamsong/fields</name>
+  <powerpagecomponenttype>9</powerpagecomponenttype>
+  <powerpagesiteid>
+    <powerpagesiteid>74b9281a-bda6-4f41-b766-db3db7dc6bcc</powerpagesiteid>
+  </powerpagesiteid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</powerpagecomponent>
