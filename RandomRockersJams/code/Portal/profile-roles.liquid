@@ -1,0 +1,16 @@
+{% substitution %}
+{% if user %}
+<li class="dropdown-divider" role="separator" aria-hidden="true"></li>
+<li class="rr-profile-roles" style="padding:.5rem 1rem; color:#f5f5f5; background-color:#303030; font-size:.8125rem;">
+  <strong>Site roles</strong>
+  <ul style="margin:.25rem 0 0; padding-left:1rem;">
+    {% for role in user.roles %}
+    <li>{{ role | escape }}</li>
+    {% endfor %}
+    {% if user.roles.size == 0 %}
+    <li>None</li>
+    {% endif %}
+  </ul>
+</li>
+{% endif %}
+{% endsubstitution %}

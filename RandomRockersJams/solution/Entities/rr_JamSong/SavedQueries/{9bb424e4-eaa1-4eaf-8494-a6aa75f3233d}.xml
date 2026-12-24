@@ -11,7 +11,19 @@
       <grid name="resultset" jump="rr_name" select="1" icon="1" preview="1">
         <row name="result" id="rr_jamsongid">
           <cell name="rr_name" width="300" />
-          <cell name="createdon" width="125" />
+          <cell name="rr_artist" width="200" />
+          <cell name="rr_durmins" width="150" />
+          <cell name="rr_link" width="250" />
+          <cell name="ownerid" width="180" />
+          <cell name="statecode" width="120" />
+          <cell name="statuscode" width="150" />
+          <cell name="rr_createdbycontact" width="180" />
+          <cell name="createdon" width="170" />
+          <cell name="createdby" width="180" />
+          <cell name="rr_modifiedbycontact" width="180" />
+          <cell name="rr_contactmodifiedon" width="170" />
+          <cell name="modifiedon" width="170" />
+          <cell name="modifiedby" width="180" />
         </row>
       </grid>
     </layoutxml>
@@ -21,7 +33,19 @@
         <entity name="rr_jamsong">
           <attribute name="rr_jamsongid" />
           <attribute name="rr_name" />
+          <attribute name="rr_artist" />
+          <attribute name="rr_durmins" />
+          <attribute name="rr_link" />
+          <attribute name="ownerid" />
+          <attribute name="statecode" />
+          <attribute name="statuscode" />
+          <attribute name="rr_createdbycontact" />
           <attribute name="createdon" />
+          <attribute name="createdby" />
+          <attribute name="rr_modifiedbycontact" />
+          <attribute name="rr_contactmodifiedon" />
+          <attribute name="modifiedon" />
+          <attribute name="modifiedby" />
           <order attribute="rr_name" descending="false" />
           <filter type="and">
             <condition attribute="statecode" operator="eq" value="0" />

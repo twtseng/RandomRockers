@@ -1,5 +1,5 @@
 <powerpagecomponent powerpagecomponentid="3e76ebd9-a099-45f2-9ff2-be78afac7619">
-  <content>{"value":"rr_jamplayid,rr_name,rr_startedat,rr_endedat,rr_durationmins,rr_durationadjusted,rr_jamid,rr_suggestionid,_rr_jamid_value"}</content>
+  <content>{"value":"rr_jamplayid,rr_name,rr_startedat,rr_endedat,rr_durationmins,rr_durationadjusted,rr_jamid,rr_suggestionid,_rr_jamid_value,_rr_suggestionid_value"}</content>
   <iscustomizable>1</iscustomizable>
   <name>Webapi/rr_jamplay/fields</name>
   <powerpagecomponenttype>9</powerpagecomponenttype>

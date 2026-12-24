@@ -213,14 +213,66 @@ internal static class Program
         CheckSuggestNewSong(role, user, true);
         CheckSuggestNewSong(role, user, false);
         CheckEditSong(role, user);
+        CheckEditSongNotes(role, user);
+        CheckSongLinks(role, user);
+        CheckSongRoleRules(role, user);
+        CheckDeleteSongRole(role, user);
+        CheckEndSongAfterPartRemoval(role, user);
+        CheckJamLinks(role, user);
+        CheckWentAttendance(role, user);
+        CheckDeleteSong(role, user);
+        CheckDeleteJam(role, user);
         CheckNotesAndMessages(role, user);
         CheckPlayEditing(role, user);
+        CheckPlayedRoleEditing(role, user);
         CheckAdminAttendance(role, user);
         CheckSongRemoval(role, user);
+        CheckReorder(role, user);
         CheckJamManagement(role, user);
         CheckSongStartStop(role, user);
+        CheckReplaySong(role, user);
+        CheckContactAudit(role, user);
+        CheckStartSongOrder(role, user);
+        CheckOverlappingPlays(role, user);
         CheckParticipantDirectoryAndAccess(role, user);
+        CheckSongPlayerManagement(role, user);
         Console.WriteLine("Portal identity, authorization, song, conversation, and play-edit checks passed.");
+    }
+
+    private static void CheckSongPlayerManagement(Guid adminRole, Guid admin)
+    {
+        var service = new SongService(adminRole, admin, Guid.NewGuid()) { AllowAllTestRole = false };
+        var member = Guid.NewGuid(); var other = Guid.NewGuid(); var inactive = Guid.NewGuid(); var outsider = Guid.NewGuid();
+        service.GrantParticipant(member); service.GrantParticipant(other); service.GrantParticipant(inactive);
+        service.Seed(new Entity("contact", member) { ["fullname"] = "Member", ["statecode"] = new OptionSetValue(0) });
+        service.Seed(new Entity("contact", other) { ["fullname"] = "Other", ["statecode"] = new OptionSetValue(0) });
+        service.Seed(new Entity("contact", inactive) { ["fullname"] = "Inactive", ["statecode"] = new OptionSetValue(1) });
+        service.Seed(new Entity("contact", outsider) { ["fullname"] = "Outsider", ["statecode"] = new OptionSetValue(0) });
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Song" };
+        var part = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) };
+        service.Seed(song); service.Seed(part);
+        string Payload(Guid player, bool known) { return "{\"songRoleId\":\"" + part.Id + "\",\"contactId\":\"" + player + "\",\"known\":" + (known ? "true" : "false") + "}"; }
+        RunCommand(service, adminRole, other, "searchSongPlayers", "{}", "Only a Random Rockers administrator can manage song players.");
+        RunCommand(service, adminRole, admin, "searchSongPlayers", "{}", null);
+        RunCommand(service, adminRole, other, "setPlayerKnowledge", Payload(member, true), "Only a Random Rockers administrator can manage song players.");
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(inactive, true), "Only active Jam participants with a name can be added.");
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(outsider, true), "Only active Jam participants with a name can be added.");
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(member, true), null);
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(member, true), null);
+        if (service.Count("rr_jamknowledge") != 1) throw new Exception("Adding a player created duplicate knowledge.");
+        RunCommand(service, adminRole, other, "setPlayerKnowledge", Payload(member, false), "Only a Random Rockers administrator can manage song players.");
+        if (service.Count("rr_jamknowledge") != 1) throw new Exception("A non-admin removed another player's knowledge.");
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(member, false), null);
+        if (service.Count("rr_jamknowledge") != 0) throw new Exception("Player knowledge was not removed.");
+        RunCommand(service, adminRole, other, "knowledge", Payload(member, true), null);
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(member, false), null);
+        if (service.Count("rr_jamknowledge") != 1) throw new Exception("Self-service knowledge accepted a different contact ID.");
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(other, false), null);
+        service.Seed(new Entity("rr_jamknowledge", Guid.NewGuid()) {
+            ["rr_contactid"] = new EntityReference("contact", inactive), ["rr_songroleid"] = new EntityReference("rr_jamsongrole", part.Id)
+        });
+        RunCommand(service, adminRole, admin, "setPlayerKnowledge", Payload(inactive, false), null);
+        if (service.Count("rr_jamknowledge") != 0) throw new Exception("Inactive player knowledge could not be removed.");
     }
 
     private static void CheckParticipantDirectoryAndAccess(Guid adminRole, Guid admin)
@@ -376,7 +428,7 @@ internal static class Program
 
         RunEdit(service, role, user, songId,
             "\"link\":\"javascript:bad\",\"durationMinutes\":\"4\",\"expectedLink\":\"https://new.example/video\",\"expectedDurationMinutes\":4.25",
-            "Enter a valid HTTP or HTTPS video link.");
+            "Enter a valid HTTP or HTTPS link.");
         RunEdit(service, role, user, songId,
             "\"link\":\"\",\"durationMinutes\":\"1441\",\"expectedLink\":\"https://new.example/video\",\"expectedDurationMinutes\":4.25",
             "Duration must be between 0 and 1440 minutes.");
@@ -391,6 +443,211 @@ internal static class Program
             "\"link\":\"\",\"durationMinutes\":\"\",\"expectedLink\":\"https://new.example/video\",\"expectedDurationMinutes\":4.25", null);
         if (song.GetAttributeValue<string>("rr_link") != null || song.GetAttributeValue<decimal?>("rr_durmins") != null)
             throw new Exception("Song details were not cleared.");
+        song["rr_link"] = "https://legacy.example";
+        RunEdit(service, role, user, songId, "\"durationMinutes\":\"2\",\"expectedDurationMinutes\":\"\"", null);
+        if (song.GetAttributeValue<string>("rr_link") != "https://legacy.example" || song.GetAttributeValue<decimal?>("rr_durmins") != 2m)
+            throw new Exception("Duration-only editing changed the legacy link.");
+    }
+
+    private static void CheckEditSongNotes(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var service = new SongService(role, user, jam);
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_durmins"] = 3m };
+        var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_notes"] = "Original" };
+        var participant = new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_contactid"] = new EntityReference("contact", user), ["rr_participationstatus"] = "Going" };
+        service.Seed(song); service.Seed(suggestion); service.Seed(participant);
+        string Payload(Guid suggestionId, string expectedNote, string expectedDuration) =>
+            "{\"songId\":\"" + song.Id + "\",\"durationMinutes\":\"5\",\"expectedDurationMinutes\":" + expectedDuration +
+            ",\"jamId\":\"" + jam + "\",\"suggestionId\":\"" + suggestionId + "\",\"note\":\"Updated\",\"expectedNote\":\"" + expectedNote + "\"}";
+        participant["rr_participationstatus"] = "Tentative";
+        RunCommand(service, role, user, "editSong", Payload(suggestion.Id, "Original", "3"), "Only Going participants can edit notes.");
+        participant["rr_participationstatus"] = "Going";
+        RunCommand(service, role, user, "editSong", Payload(suggestion.Id, "Stale", "3"), "Notes changed. Close and reopen them before saving.");
+        RunCommand(service, role, user, "editSong", Payload(suggestion.Id, "Original", "2"), "Song details changed. Refresh and try again.");
+        var other = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_songid"] = new EntityReference("rr_jamsong", Guid.NewGuid()), ["rr_notes"] = "Original" }; service.Seed(other);
+        RunCommand(service, role, user, "editSong", Payload(other.Id, "Original", "3"), "The song is not in this jam.");
+        if (song.GetAttributeValue<decimal>("rr_durmins") != 3m || suggestion.GetAttributeValue<string>("rr_notes") != "Original")
+            throw new Exception("A rejected details edit changed notes or duration.");
+        RunCommand(service, role, user, "editSong", Payload(suggestion.Id, "Original", "3"), null);
+        if (song.GetAttributeValue<decimal>("rr_durmins") != 5m || suggestion.GetAttributeValue<string>("rr_notes") != "Updated")
+            throw new Exception("Details and notes were not saved together.");
+    }
+
+    private static void CheckSongRoleRules(Guid role, Guid user)
+    {
+        var service = new SongService(role, user, Guid.NewGuid()) { AllowAllTestRole = false };
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Song" };
+        service.Seed(song);
+        foreach (var name in new[] { "Guitar", "Bass", "Keys" })
+            service.Seed(new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_role"] = name });
+        string Quote(string text) { return "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\""; }
+        string Payload(string rules, string expected) { return "{\"songId\":\"" + song.Id + "\",\"rules\":" + Quote(rules) + ",\"expectedRules\":" + Quote(expected) + "}"; }
+        var valid = "[{\"a\":\"Guitar\",\"b\":\"Bass\",\"mode\":\"allow\"}]";
+        RunCommand(service, role, Guid.NewGuid(), "setSongRoleRules", Payload(valid, ""), "Only Jam participants or Administrators can edit or search.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload("not json", ""), "Invalid role rules.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload("[{\"a\":\"Guitar\",\"b\":\"Drums\",\"mode\":\"allow\"}]", ""), "Invalid role rules.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload("[{\"a\":\"Guitar\",\"b\":\"Bass\",\"mode\":\"allow\"},{\"a\":\"bass\",\"b\":\"guitar\",\"mode\":\"deny\"}]", ""), "Duplicate role rules.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload(valid, ""), null);
+        if (song.GetAttributeValue<string>("rr_rolerules") != valid) throw new Exception("Role rules were not saved.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload("[]", ""), "Role rules changed. Refresh and try again.");
+        RunCommand(service, role, user, "setSongRoleRules", Payload("[]", valid), null);
+        if (song.GetAttributeValue<string>("rr_rolerules") != "[]") throw new Exception("Role rules were not reset.");
+    }
+
+    private static void CheckDeleteSongRole(Guid role, Guid user)
+    {
+        var service = new SongService(role, user, Guid.NewGuid());
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Song" };
+        var otherSong = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Other" };
+        var part = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_role"] = "Guitar" };
+        var otherPart = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_role"] = "Bass" };
+        var knowledge = new Entity("rr_jamknowledge", Guid.NewGuid()) { ["rr_songroleid"] = new EntityReference("rr_jamsongrole", part.Id) };
+        var otherKnowledge = new Entity("rr_jamknowledge", Guid.NewGuid()) { ["rr_songroleid"] = new EntityReference("rr_jamsongrole", otherPart.Id) };
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_role"] = "Guitar" };
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = new EntityReference("rr_jamslot", slot.Id) };
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_name"] = "Play" };
+        foreach (var item in new[] { song, otherSong, part, otherPart, knowledge, otherKnowledge, slot, volunteer, play }) service.Seed(item);
+        string Payload(Guid songId, string name) { return "{\"songId\":\"" + songId + "\",\"songRoleId\":\"" + part.Id + "\",\"expectedRole\":\"" + name + "\"}"; }
+        var payload = Payload(song.Id, "Guitar");
+        RunCommand(service, role, Guid.NewGuid(), "deleteSongRole", payload, "Only a Random Rockers administrator can remove song parts.");
+        RunCommand(service, role, user, "deleteSongRole", Payload(otherSong.Id, "Guitar"), "The song part changed. Refresh and try again.");
+        RunCommand(service, role, user, "deleteSongRole", Payload(song.Id, "Old"), "The song part changed. Refresh and try again.");
+        song["rr_rolerules"] = "invalid";
+        RunCommand(service, role, user, "deleteSongRole", payload, "Song part compatibility settings are invalid. Clear them before removing a part.");
+        if (service.Count("rr_jamsongrole") != 2 || service.Count("rr_jamknowledge") != 2) throw new Exception("A rejected removal changed song data.");
+        song["rr_rolerules"] = "[{\"a\":\"Guitar\",\"b\":\"Bass\",\"mode\":\"allow\"},{\"a\":\"Keys\",\"b\":\"Bass\",\"mode\":\"deny\"}]";
+        RunCommand(service, role, user, "deleteSongRole", payload, null);
+        if (service.Count("rr_jamsongrole") != 1 || service.Count("rr_jamknowledge") != 1 || service.Count("rr_jamslot") != 1 ||
+            service.Count("rr_jamvolunteer") != 1 || service.Count("rr_jamplay") != 1 ||
+            song.GetAttributeValue<string>("rr_rolerules") != "[{\"a\":\"Keys\",\"b\":\"Bass\",\"mode\":\"deny\"}]")
+            throw new Exception("Part removal did not preserve unrelated records and existing jams.");
+        var duplicate = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_role"] = "BASS" };
+        service.Seed(duplicate);
+        var duplicatePayload = "{\"songId\":\"" + song.Id + "\",\"songRoleId\":\"" + duplicate.Id + "\",\"expectedRole\":\"BASS\"}";
+        RunCommand(service, role, user, "deleteSongRole", duplicatePayload, null);
+        if (song.GetAttributeValue<string>("rr_rolerules") != "[{\"a\":\"Keys\",\"b\":\"Bass\",\"mode\":\"deny\"}]")
+            throw new Exception("Part removal discarded settings for an identically named remaining part.");
+    }
+
+    private static void CheckEndSongAfterPartRemoval(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var service = new SongService(role, user, jam);
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Song" };
+        var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) {
+            ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_jamid"] = new EntityReference("rr_jam", jam)
+        };
+        var player = new Entity("contact", user) { ["fullname"] = "Player" };
+        var knownRole = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_role"] = "Bass" };
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_contactid"] = new EntityReference("contact", user) };
+        var removedSlot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id),
+            ["rr_role"] = "Guitar", ["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", volunteer.Id) };
+        var knownSlot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id),
+            ["rr_role"] = "Bass", ["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", volunteer.Id) };
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id), ["rr_startedat"] = DateTime.UtcNow.AddMinutes(-1) };
+        foreach (var item in new[] { song, suggestion, player, knownRole, volunteer, removedSlot, knownSlot, play }) service.Seed(item);
+        RunCommand(service, role, user, "endSong", "{\"playId\":\"" + play.Id + "\"}", null);
+        if (service.Count("rr_jamsongrole") != 1 || service.Count("rr_jamknowledge") != 1 || !play.Contains("rr_endedat"))
+            throw new Exception("Ending a play recreated a removed library part or failed to record remaining part knowledge.");
+    }
+
+    private static void CheckSongLinks(Guid role, Guid user)
+    {
+        var service = new SongService(role, user, Guid.NewGuid()) { AllowAllTestRole = false };
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Song" };
+        service.Seed(song);
+        string Add(string text, string url) { return "{\"songId\":\"" + song.Id + "\",\"text\":\"" + text + "\",\"url\":\"" + url + "\"}"; }
+        RunCommand(service, role, Guid.NewGuid(), "addSongLink", Add("Video", "https://example.test/one"), "Only Jam participants or Administrators can edit or search.");
+        RunCommand(service, role, user, "addSongLink", Add("Unsafe", "javascript:alert(1)"), "Enter a valid HTTP or HTTPS link.");
+        RunCommand(service, role, user, "addSongLink", Add("Video", "https://example.test/one"), null);
+        RunCommand(service, role, user, "addSongLink", Add("Chords", "https://example.test/two"), null);
+        var links = service.RetrieveMultiple(new QueryExpression("rr_jamsonglink")).Entities;
+        if (links.Count != 2) throw new Exception("Multiple song links were not created.");
+        var link = links.Single(item => item.GetAttributeValue<string>("rr_name") == "Video");
+        string Change(string expected) { return "{\"linkId\":\"" + link.Id + "\",\"text\":\"Words\",\"url\":\"https://example.test/new\",\"expectedText\":\"" + expected + "\",\"expectedUrl\":\"https://example.test/one\"}"; }
+        RunCommand(service, role, user, "editSongLink", Change("Old"), "Link changed. Refresh and try again.");
+        RunCommand(service, role, user, "editSongLink", Change("Video"), null);
+        if (link.GetAttributeValue<string>("rr_name") != "Words") throw new Exception("Link edit failed.");
+        string Remove(string name) { return "{\"linkId\":\"" + link.Id + "\",\"expectedText\":\"" + name + "\",\"expectedUrl\":\"https://example.test/new\"}"; }
+        RunCommand(service, role, user, "deleteSongLink", Remove("Video"), "Link changed. Refresh and try again.");
+        RunCommand(service, role, user, "deleteSongLink", Remove("Words"), null);
+        if (service.Count("rr_jamsonglink") != 1) throw new Exception("Link removal affected other links.");
+    }
+
+    private static void CheckJamLinks(Guid role, Guid user)
+    {
+        var jamId = Guid.NewGuid(); var service = new SongService(role, Guid.NewGuid(), jamId);
+        var jam = service.Retrieve("rr_jam", jamId, null); jam["rr_jamstatus"] = "Ended";
+        service.Seed(new Entity("rr_jamparticipant", Guid.NewGuid()) {
+            ["rr_jamid"] = new EntityReference("rr_jam", jamId), ["rr_contactid"] = new EntityReference("contact", user),
+            ["rr_isjamadmin"] = true, ["rr_participationstatus"] = "Went"
+        });
+        string Add(string url) { return "{\"jamId\":\"" + jamId + "\",\"text\":\"Video\",\"url\":\"" + url + "\"}"; }
+        RunCommand(service, role, Guid.NewGuid(), "addJamLink", Add("https://example.test/video"), "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "addJamLink", Add("javascript:alert(1)"), "Enter a valid HTTP or HTTPS link.");
+        RunCommand(service, role, user, "addJamLink", Add("https://example.test/video"), null);
+        RunCommand(service, role, user, "addJamLink", Add("https://example.test/document"), null);
+        var link = service.RetrieveMultiple(new QueryExpression("rr_jamlink")).Entities.First();
+        if (link.GetAttributeValue<EntityReference>("rr_createdbycontact").Id != user ||
+            link.GetAttributeValue<EntityReference>("rr_modifiedbycontact").Id != user)
+            throw new Exception("Jam link provenance was not recorded.");
+        string Change(Guid parent, string expected) { return "{\"jamId\":\"" + parent + "\",\"linkId\":\"" + link.Id +
+            "\",\"expectedText\":\"" + expected + "\",\"expectedUrl\":\"https://example.test/video\",\"text\":\"Recording\",\"url\":\"https://example.test/new\"}"; }
+        RunCommand(service, role, Guid.NewGuid(), "editJamLink", Change(jamId, "Video"), "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "editJamLink", Change(jamId, "Stale"), "Link changed. Refresh and try again.");
+        var otherJam = new Entity("rr_jam", Guid.NewGuid()) { ["rr_name"] = "Other" }; service.Seed(otherJam);
+        service.Seed(new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", otherJam.Id),
+            ["rr_contactid"] = new EntityReference("contact", user), ["rr_isjamadmin"] = true });
+        RunCommand(service, role, user, "editJamLink", Change(otherJam.Id, "Video"), "The link is not in this jam.");
+        RunCommand(service, role, user, "editJamLink", Change(jamId, "Video"), null);
+        if (link.GetAttributeValue<string>("rr_name") != "Recording") throw new Exception("Jam link was not edited.");
+        RunCommand(service, role, user, "deleteJamLink", Change(jamId, "Video"), "Link changed. Refresh and try again.");
+        var remove = "{\"jamId\":\"" + jamId + "\",\"linkId\":\"" + link.Id + "\",\"expectedText\":\"Recording\",\"expectedUrl\":\"https://example.test/new\"}";
+        RunCommand(service, role, Guid.NewGuid(), "deleteJamLink", remove, "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "deleteJamLink", remove, null);
+        if (service.Count("rr_jamlink") != 1) throw new Exception("Jam link removal affected other links.");
+    }
+
+    private static void CheckWentAttendance(Guid role, Guid user)
+    {
+        var jamId = Guid.NewGuid(); var service = new SongService(role, Guid.NewGuid(), jamId);
+        var jam = service.Retrieve("rr_jam", jamId, null); jam["rr_startedat"] = DateTime.UtcNow.AddHours(-1);
+        var members = new[] { "Going", "Tentative", "DroppedOut", null }.Select((status, index) => {
+            var row = new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId),
+                ["rr_contactid"] = new EntityReference("contact", index == 0 ? user : Guid.NewGuid()), ["rr_isjamadmin"] = index == 0 };
+            if (status != null) row["rr_participationstatus"] = status;
+            service.Seed(row); return row;
+        }).ToArray();
+        var other = new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", Guid.NewGuid()), ["rr_participationstatus"] = "Going" };
+        service.Seed(other);
+        var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId) }; service.Seed(suggestion);
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_contactid"] = new EntityReference("contact", user) }; service.Seed(volunteer);
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id),
+            ["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", volunteer.Id) }; service.Seed(slot);
+        var payload = "{\"jamId\":\"" + jamId + "\"}";
+        var statusPayload = "{\"jamId\":\"" + jamId + "\",\"status\":\"Went\"}";
+        RunCommand(service, role, user, "setParticipationStatus", statusPayload, "Went is only available for ended jams.");
+        RunCommand(service, role, user, "endJam", payload, null);
+        if (members[0].GetAttributeValue<string>("rr_participationstatus") != "Went" || members[3].GetAttributeValue<string>("rr_participationstatus") != "Went" ||
+            members[1].GetAttributeValue<string>("rr_participationstatus") != "Tentative" || members[2].GetAttributeValue<string>("rr_participationstatus") != "DroppedOut" ||
+            other.GetAttributeValue<string>("rr_participationstatus") != "Going" || !members[0].GetAttributeValue<bool>("rr_isjamadmin") ||
+            slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid").Id != volunteer.Id)
+            throw new Exception("Ending the jam did not convert only Going attendance or preserve selections and administrators.");
+        RunCommand(service, role, user, "endJam", payload, null);
+        RunCommand(service, role, user, "setParticipationStatus", payload.TrimEnd('}') + ",\"status\":\"Going\"}", null);
+        if (members[0].GetAttributeValue<string>("rr_participationstatus") != "Went") throw new Exception("Ended jam accepted Going instead of Went.");
+        service.Seed(new Entity("contact", user) { ["fullname"] = "Admin" });
+        RunCommand(service, role, user, "saveNote", payload.TrimEnd('}') + ",\"suggestionId\":\"" + suggestion.Id + "\",\"note\":\"Notes\",\"expectedNote\":\"\"}", null);
+        RunCommand(service, role, user, "postMessage", payload.TrimEnd('}') + ",\"message\":\"Thanks\"}", null);
+        var newcomer = Guid.NewGuid(); service.Seed(new Entity("contact", newcomer) { ["fullname"] = "Late attendance correction" });
+        RunCommand(service, role, newcomer, "join", payload, null);
+        var joined = service.RetrieveMultiple(new QueryExpression("rr_jamparticipant") {
+            Criteria = new FilterExpression { Conditions = { new ConditionExpression("rr_contactid", ConditionOperator.Equal, newcomer) } }
+        }).Entities.Single();
+        if (joined.GetAttributeValue<string>("rr_participationstatus") != "Went") throw new Exception("Joining an ended jam did not record Went.");
     }
 
     private static void RunEdit(SongService service, Guid role, Guid user, Guid songId, string fields, string expectedError)
@@ -467,6 +724,49 @@ internal static class Program
         }
     }
 
+    private static void CheckPlayedRoleEditing(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var second = Guid.NewGuid(); var third = Guid.NewGuid(); var outsider = Guid.NewGuid();
+        var service = new SongService(role, user, jam);
+        foreach (var id in new[] { user, second, third })
+        {
+            service.Seed(new Entity("contact", id) { ["fullname"] = "Player " + id });
+            service.Seed(new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+                ["rr_contactid"] = new EntityReference("contact", id), ["rr_participationstatus"] = id == second ? "DroppedOut" : "Going",
+                ["rr_isjamadmin"] = id == user });
+        }
+        var song = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam) };
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = song.ToEntityReference() };
+        var otherSlot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = song.ToEntityReference() };
+        var firstVolunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = slot.ToEntityReference(), ["rr_contactid"] = new EntityReference("contact", user) };
+        var otherVolunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = otherSlot.ToEntityReference(), ["rr_contactid"] = new EntityReference("contact", user) };
+        slot["rr_selectedvolunteerid"] = firstVolunteer.ToEntityReference(); otherSlot["rr_selectedvolunteerid"] = otherVolunteer.ToEntityReference();
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_suggestionid"] = song.ToEntityReference(), ["rr_startedat"] = DateTime.UtcNow };
+        foreach (var item in new[] { song, slot, otherSlot, firstVolunteer, otherVolunteer, play }) service.Seed(item);
+        foreach (var id in new[] { user, third }) service.Seed(new Entity("rr_jamplayplayer", Guid.NewGuid()) {
+            ["rr_playid"] = play.ToEntityReference(), ["rr_contactid"] = new EntityReference("contact", id) });
+        string Payload(Guid slotId, Guid expected, Guid player, params Guid[] players) {
+            return "{\"slotId\":\"" + slotId + "\",\"playId\":\"" + play.Id + "\",\"expectedVolunteerId\":\"" +
+                (expected == Guid.Empty ? "" : expected.ToString()) + "\",\"contactId\":\"" + (player == Guid.Empty ? "" : player.ToString()) +
+                "\",\"expectedPlayerIds\":[" + string.Join(",", players.Select(id => "\"" + id + "\"")) + "]}";
+        }
+        Guid[] Players() { return service.RetrieveMultiple(new QueryExpression("rr_jamplayplayer") {
+            Criteria = new FilterExpression { Conditions = { new ConditionExpression("rr_playid", ConditionOperator.Equal, play.Id) } }
+        }).Entities.Select(item => item.GetAttributeValue<EntityReference>("rr_contactid").Id).ToArray(); }
+        RunCommand(service, role, second, "assignPlayedRole", Payload(slot.Id, firstVolunteer.Id, second, user, third), "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "assignPlayedRole", Payload(slot.Id, firstVolunteer.Id, outsider, user, third), "Select a participant in this jam.");
+        RunCommand(service, role, user, "assignPlayedRole", Payload(slot.Id, Guid.NewGuid(), second, user, third), "The role changed. Refresh and try again.");
+        RunCommand(service, role, user, "assignPlayedRole", Payload(slot.Id, firstVolunteer.Id, second, user), "Play statistics changed. Refresh and try again.");
+        RunCommand(service, role, user, "assignPlayedRole", Payload(slot.Id, firstVolunteer.Id, second, user, third), null);
+        if (!new HashSet<Guid>(Players()).SetEquals(new[] { user, second, third })) throw new Exception("A shared player or an unrelated recorded player was lost.");
+        play["rr_endedat"] = DateTime.UtcNow;
+        RunCommand(service, role, user, "assignPlayedRole", Payload(otherSlot.Id, otherVolunteer.Id, Guid.Empty, user, second, third), null);
+        if (!new HashSet<Guid>(Players()).SetEquals(new[] { second, third }) || otherSlot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid") != null)
+            throw new Exception("Clearing the last role did not update recorded players.");
+        RunCommand(service, role, user, "assignPlayedRole", Payload(slot.Id, firstVolunteer.Id, user, second, third), "The role changed. Refresh and try again.");
+    }
+
     private static void CheckPlayEditing(Guid role, Guid user)
     {
         var jam = Guid.NewGuid();
@@ -529,6 +829,7 @@ internal static class Program
             ["rr_jamid"] = new EntityReference("rr_jam", jamId), ["rr_songid"] = new EntityReference("rr_jamsong", Guid.NewGuid()),
             ["rr_name"] = "Test song"
         };
+        service.Seed(new Entity("rr_jamsong", suggestion.GetAttributeValue<EntityReference>("rr_songid").Id) { ["rr_name"] = "Test song" });
         service.Seed(suggestion);
         var startPayload = "{\"suggestionId\":\"" + suggestion.Id + "\"}";
         var before = DateTime.UtcNow;
@@ -561,6 +862,182 @@ internal static class Program
         RunCommand(service, role, user, "startJam", endJam, "An ended jam cannot be started.");
     }
 
+    private static void CheckContactAudit(Guid role, Guid user)
+    {
+        var jamId = Guid.NewGuid(); var service = new SongService(role, user, jamId);
+        var jam = service.Retrieve("rr_jam", jamId, null);
+        var target = new Entity("rr_jamcommand") { ["rr_action"] = "startJam", ["rr_payload"] = "{\"jamId\":\"" + jamId + "\"}",
+            ["rr_createdbycontact"] = new EntityReference("contact", Guid.NewGuid()),
+            ["rr_modifiedbycontact"] = new EntityReference("contact", Guid.NewGuid()) };
+        var context = (IPluginExecutionContext2)new ContextProxy(target, true, user).GetTransparentProxy();
+        new JamCommands(role.ToString() + ";" + SongService.TestParticipantRole, null).Execute(new Services(context, service));
+        if (target.GetAttributeValue<EntityReference>("rr_createdbycontact").Id != user ||
+            target.GetAttributeValue<EntityReference>("rr_modifiedbycontact").Id != user ||
+            jam.GetAttributeValue<EntityReference>("rr_modifiedbycontact").Id != user ||
+            jam.GetAttributeValue<DateTime?>("rr_contactmodifiedon") == null)
+            throw new Exception("Contact audit fields were not stamped using the authenticated portal contact.");
+        var timestamp = jam.GetAttributeValue<DateTime>("rr_contactmodifiedon");
+        var unplayed = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId) };
+        service.Seed(unplayed);
+        RunCommand(service, role, user, "cloneSong", "{\"suggestionId\":\"" + unplayed.Id + "\"}", "This song has not been played.");
+        if (jam.GetAttributeValue<DateTime>("rr_contactmodifiedon") != timestamp)
+            throw new Exception("A locking update changed the jam's contact audit timestamp.");
+        service.Seed(new Entity("contact", user) { ["fullname"] = "Test user" });
+        RunCommand(service, role, user, "createJam", "{\"name\":\"Created\",\"plannedStart\":\"2027-01-01T10:00:00Z\"}", null);
+        var created = service.RetrieveMultiple(new QueryExpression("rr_jam") { Criteria = new FilterExpression {
+            Conditions = { new ConditionExpression("rr_name", ConditionOperator.Equal, "Created") } } }).Entities.Single();
+        var participant = service.RetrieveMultiple(new QueryExpression("rr_jamparticipant") { Criteria = new FilterExpression {
+            Conditions = { new ConditionExpression("rr_jamid", ConditionOperator.Equal, created.Id) } } }).Entities.Single();
+        foreach (var row in new[] { created, participant })
+            if (row.GetAttributeValue<EntityReference>("rr_createdbycontact").Id != user ||
+                row.GetAttributeValue<EntityReference>("rr_modifiedbycontact").Id != user ||
+                row.GetAttributeValue<DateTime?>("rr_contactmodifiedon") == null)
+                throw new Exception("A newly created app row did not record its portal contact.");
+    }
+
+    private static void CheckReplaySong(Guid role, Guid user)
+    {
+        var jamId = Guid.NewGuid(); var service = new SongService(role, user, jamId);
+        var jam = service.Retrieve("rr_jam", jamId, null);
+        jam["rr_startedat"] = DateTime.UtcNow.AddMinutes(-30);
+        service.Seed(new Entity("contact", user) { ["fullname"] = "Player" });
+        service.Seed(new Entity("rr_jamparticipant", Guid.NewGuid()) {
+            ["rr_jamid"] = new EntityReference("rr_jam", jamId), ["rr_contactid"] = new EntityReference("contact", user),
+            ["rr_isjamadmin"] = true, ["rr_participationstatus"] = "Going"
+        });
+        var source = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId),
+            ["rr_songid"] = new EntityReference("rr_jamsong", Guid.NewGuid()), ["rr_playorder"] = 1,
+            ["rr_name"] = "Song", ["rr_notes"] = "Keep notes" };
+        service.Seed(source);
+        service.Seed(new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId), ["rr_playorder"] = 5 });
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = source.ToEntityReference(), ["rr_name"] = "Vocal", ["rr_role"] = "Vocal" };
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = slot.ToEntityReference(),
+            ["rr_contactid"] = new EntityReference("contact", user), ["rr_name"] = "Player", ["rr_playername"] = "Player" };
+        slot["rr_selectedvolunteerid"] = volunteer.ToEntityReference(); service.Seed(slot); service.Seed(volunteer);
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId),
+            ["rr_suggestionid"] = source.ToEntityReference(), ["rr_startedat"] = DateTime.UtcNow.AddMinutes(-10),
+            ["rr_endedat"] = DateTime.UtcNow.AddMinutes(-5), ["rr_durationmins"] = 5m };
+        service.Seed(play);
+        service.Seed(new Entity("rr_jamplayplayer", Guid.NewGuid()) { ["rr_playid"] = play.ToEntityReference(), ["rr_contactid"] = new EntityReference("contact", user) });
+        string Payload(Guid id) => "{\"suggestionId\":\"" + id + "\"}";
+        string SlotPayload = "{\"slotId\":\"" + slot.Id + "\",\"contactId\":\"" + user + "\",\"role\":\"Bass\"}";
+        RunCommand(service, role, Guid.NewGuid(), "cloneSong", Payload(source.Id), "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "startSong", Payload(source.Id), "Use Replay song before playing this song again.");
+        foreach (var action in new[] { "volunteer", "withdraw", "assign", "assignParticipant", "deleteSlot" })
+            RunCommand(service, role, user, action, SlotPayload, "Replay the song to change sign-ups or roles.");
+        RunCommand(service, role, user, "addSlot", Payload(source.Id), "Replay the song to change sign-ups or roles.");
+        slot["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", Guid.NewGuid());
+        RunCommand(service, role, user, "cloneSong", Payload(source.Id), "A selected volunteer is missing from this role.");
+        if (service.Count("rr_jamsuggestion") != 2) throw new Exception("A rejected replay created a song.");
+        slot["rr_selectedvolunteerid"] = volunteer.ToEntityReference();
+        RunCommand(service, role, user, "cloneSong", Payload(source.Id), null);
+        var songs = service.RetrieveMultiple(new QueryExpression("rr_jamsuggestion") { Criteria = new FilterExpression {
+            Conditions = { new ConditionExpression("rr_jamid", ConditionOperator.Equal, jamId) } } }).Entities;
+        var clone = songs.Single(item => item.GetAttributeValue<int>("rr_playorder") == 6);
+        var copiedSlots = service.RetrieveMultiple(new QueryExpression("rr_jamslot") { Criteria = new FilterExpression {
+            Conditions = { new ConditionExpression("rr_suggestionid", ConditionOperator.Equal, clone.Id) } } }).Entities;
+        var copiedSlot = copiedSlots.Single();
+        var copiedVolunteer = service.Retrieve("rr_jamvolunteer", copiedSlot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid").Id, null);
+        if (clone.GetAttributeValue<EntityReference>("rr_songid").Id != source.GetAttributeValue<EntityReference>("rr_songid").Id ||
+            clone.GetAttributeValue<string>("rr_notes") != "Keep notes" || copiedSlot.GetAttributeValue<string>("rr_role") != "Vocal" ||
+            copiedVolunteer.GetAttributeValue<EntityReference>("rr_contactid").Id != user || service.Count("rr_jamplay") != 1 ||
+            service.Count("rr_jamplayplayer") != 1 || play.GetAttributeValue<decimal>("rr_durationmins") != 5m)
+            throw new Exception("Replay did not preserve settings and history.");
+        RunCommand(service, role, user, "startSong", Payload(clone.Id), null);
+        if (service.Count("rr_jamplay") != 2 || service.Count("rr_jamplayplayer") != 2)
+            throw new Exception("The replay did not start with the selected player.");
+    }
+
+    private static void CheckStartSongOrder(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var service = new SongService(role, user, jam);
+        service.Retrieve("rr_jam", jam, null)["rr_startedat"] = DateTime.UtcNow.AddMinutes(-20);
+        var songs = Enumerable.Range(1, 4).Select(i => new Entity("rr_jamsuggestion", Guid.NewGuid()) {
+            ["rr_jamid"] = new EntityReference("rr_jam", jam), ["rr_playorder"] = i, ["rr_name"] = "Song " + i }).ToArray();
+        foreach (var song in songs) service.Seed(song);
+        service.Seed(new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", songs[0].Id),
+            ["rr_startedat"] = DateTime.UtcNow.AddMinutes(-5), ["rr_endedat"] = DateTime.UtcNow.AddMinutes(-1) });
+        string Payload(Entity song) => "{\"suggestionId\":\"" + song.Id + "\"}";
+        RunCommand(service, role, user, "startSong", Payload(songs[3]), null);
+        if (songs[0].GetAttributeValue<int>("rr_playorder") != 1 || songs[3].GetAttributeValue<int>("rr_playorder") != 2 ||
+            songs[1].GetAttributeValue<int>("rr_playorder") != 3 || songs[2].GetAttributeValue<int>("rr_playorder") != 4)
+            throw new Exception("Starting a later song did not move it after played songs.");
+        RunCommand(service, role, user, "startSong", Payload(songs[2]), "End the current song first.");
+        if (songs[2].GetAttributeValue<int>("rr_playorder") != 4) throw new Exception("A rejected start changed the order.");
+    }
+
+    private static void CheckOverlappingPlays(Guid role, Guid user)
+    {
+        foreach (var mode in new[] { "overlap", "separate", "too-long" })
+        {
+            var jam = Guid.NewGuid(); var service = new SongService(role, user, jam);
+            service.Retrieve("rr_jam", jam, null)["rr_startedat"] = DateTime.UtcNow.AddDays(-3);
+            var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) {
+                ["rr_jamid"] = new EntityReference("rr_jam", jam), ["rr_name"] = "Song" };
+            var start = DateTime.UtcNow.AddMinutes(mode == "too-long" ? -1500 : -5);
+            var end = DateTime.UtcNow.AddMinutes(mode == "separate" ? -1 : 5);
+            var previous = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+                ["rr_startedat"] = start, ["rr_endedat"] = end, ["rr_durationmins"] = 10m };
+            var earlier = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+                ["rr_startedat"] = start.AddMinutes(-10), ["rr_endedat"] = end };
+            var other = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", Guid.NewGuid()),
+                ["rr_startedat"] = DateTime.UtcNow.AddMinutes(-1), ["rr_endedat"] = end };
+            foreach (var item in new[] { suggestion, previous, earlier, other }) service.Seed(item);
+            var payload = "{\"suggestionId\":\"" + suggestion.Id + "\"}";
+            RunCommand(service, role, user, "startSong", payload, mode == "too-long" ?
+                "Invalid previous song duration; ask an administrator to correct the timestamps." : null);
+            if (mode == "overlap")
+            {
+                var active = service.RetrieveMultiple(new QueryExpression("rr_jamplay")).Entities.Single(p => p.GetAttributeValue<DateTime?>("rr_endedat") == null);
+                if (previous.GetAttributeValue<DateTime>("rr_endedat") != active.GetAttributeValue<DateTime>("rr_startedat") ||
+                    !previous.GetAttributeValue<bool>("rr_durationadjusted") || previous.GetAttributeValue<decimal>("rr_durationmins") >= 10m)
+                    throw new Exception("The preceding overlap was not adjusted to the new start.");
+                RunCommand(service, role, user, "startSong", payload, "End the current song first.");
+            }
+            else if (previous.GetAttributeValue<DateTime>("rr_endedat") != end || previous.GetAttributeValue<decimal>("rr_durationmins") != 10m)
+                throw new Exception("A non-overlapping or invalid play was modified.");
+            if (earlier.GetAttributeValue<DateTime>("rr_endedat") != end || other.GetAttributeValue<DateTime>("rr_endedat") != end)
+                throw new Exception("An earlier play or another jam was modified.");
+            if (service.Count("rr_jamplay") != (mode == "too-long" ? 3 : 4)) throw new Exception("Unexpected play creation.");
+        }
+    }
+
+    private static void CheckDeleteJam(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var otherJam = Guid.NewGuid(); var service = new SongService(role, user, jam);
+        var song = new Entity("rr_jamsong", Guid.NewGuid());
+        var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam), ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) };
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id) };
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = new EntityReference("rr_jamslot", slot.Id) };
+        slot["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", volunteer.Id);
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam) };
+        var roleRow = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) };
+        foreach (var item in new[] {
+            song, roleRow, suggestion, slot, volunteer, play,
+            new Entity("rr_jamsonglink", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) },
+            new Entity("rr_jamknowledge", Guid.NewGuid()) { ["rr_songroleid"] = new EntityReference("rr_jamsongrole", roleRow.Id) },
+            new Entity("rr_jamplayplayer", Guid.NewGuid()) { ["rr_playid"] = new EntityReference("rr_jamplay", play.Id) },
+            new Entity("rr_jammessage", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam) },
+            new Entity("rr_jammessage", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam), ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id) },
+            new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam) },
+            new Entity("rr_jam", otherJam),
+            new Entity("rr_jammessage", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", otherJam) },
+            new Entity("rr_jamsuggestion", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", otherJam), ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) }
+        }) service.Seed(item);
+        var payload = "{\"jamId\":\"" + jam + "\"}";
+        RunCommand(service, role, Guid.NewGuid(), "deleteJam", payload, "Only a Random Rockers administrator can delete a jam.");
+        RunCommand(service, role, user, "deleteJam", payload, "Stop the current song before deleting the jam.");
+        if (service.Count("rr_jam") != 2 || service.Count("rr_jammessage") != 3) throw new Exception("A rejected jam deletion changed data.");
+        play["rr_endedat"] = DateTime.UtcNow;
+        RunCommand(service, role, user, "deleteJam", payload, null);
+        foreach (var table in new[] { "rr_jamslot", "rr_jamvolunteer", "rr_jamplay", "rr_jamplayplayer", "rr_jamparticipant" })
+            if (service.Count(table) != 0) throw new Exception("Jam deletion left " + table);
+        foreach (var table in new[] { "rr_jam", "rr_jammessage", "rr_jamsuggestion", "rr_jamsong", "rr_jamsongrole", "rr_jamsonglink", "rr_jamknowledge" })
+            if (service.Count(table) != 1) throw new Exception("Jam deletion affected unrelated data: " + table);
+        if (slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid") != null) throw new Exception("Selected volunteer was not cleared.");
+    }
+
     private static void CheckJamManagement(Guid role, Guid user)
     {
         var jamId = Guid.NewGuid();
@@ -573,14 +1050,21 @@ internal static class Program
             ["rr_jamid"] = new EntityReference("rr_jam", jamId), ["rr_contactid"] = new EntityReference("contact", user),
             ["rr_participationstatus"] = "Going", ["rr_isjamadmin"] = true
         });
-        var edit = "{\"jamId\":\"" + jamId + "\",\"plannedStart\":\"2027-01-01T04:30:00Z\"," +
+        var edit = "{\"jamId\":\"" + jamId + "\",\"name\":\"Renamed jam\",\"expectedName\":\"Test jam\",\"plannedStart\":\"2027-01-01T04:30:00Z\"," +
             "\"description\":\"New details\",\"expectedPlannedStart\":\"2026-12-24T05:25:00Z\",\"expectedDescription\":\"Old details\"}";
         RunCommand(service, Guid.NewGuid(), Guid.NewGuid(), "editJamDetails", edit, "Only a jam administrator may do that.");
+        RunCommand(service, role, user, "editJamDetails", edit.Replace("Test jam", "Stale name"), "Jam details changed. Refresh the page before saving.");
+        RunCommand(service, role, user, "editJamDetails", edit.Replace("Renamed jam", "  "), "name is required.");
+        RunCommand(service, role, user, "editJamDetails", edit.Replace("\"expectedName\":\"Test jam\",", ""), "expectedName is required.");
         RunCommand(service, Guid.NewGuid(), user, "editJamDetails", edit, null);
         if (jam.GetAttributeValue<DateTime>("rr_plannedstart") != new DateTime(2027, 1, 1, 4, 30, 0, DateTimeKind.Utc) ||
-            jam.GetAttributeValue<string>("rr_description") != "New details")
+            jam.GetAttributeValue<string>("rr_description") != "New details" || jam.GetAttributeValue<string>("rr_name") != "Renamed jam")
             throw new Exception("Jam details were not saved.");
         RunCommand(service, role, user, "editJamDetails", edit, "Jam details changed. Refresh the page before saving.");
+        var legacyEdit = "{\"jamId\":\"" + jamId + "\",\"plannedStart\":\"2027-01-01T04:30:00Z\"," +
+            "\"description\":\"New details\",\"expectedPlannedStart\":\"2027-01-01T04:30:00Z\",\"expectedDescription\":\"New details\"}";
+        RunCommand(service, role, user, "editJamDetails", legacyEdit, null);
+        if (jam.GetAttributeValue<string>("rr_name") != "Renamed jam") throw new Exception("Legacy edits changed the jam name.");
         var cancel = "{\"jamId\":\"" + jamId + "\"}";
         RunCommand(service, Guid.NewGuid(), Guid.NewGuid(), "cancelJam", cancel, "Only a jam administrator may do that.");
         var live = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jamId) };
@@ -595,6 +1079,75 @@ internal static class Program
         service.Seed(suggestion);
         RunCommand(service, role, user, "startSong", "{\"suggestionId\":\"" + suggestion.Id + "\"}",
             "A cancelled jam cannot be started.");
+    }
+
+    private static void CheckDeleteSong(Guid role, Guid user)
+    {
+        var jam = Guid.NewGuid(); var jamAdmin = Guid.NewGuid();
+        var service = new SongService(role, user, jam);
+        var song = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Delete me" };
+        var otherSong = new Entity("rr_jamsong", Guid.NewGuid()) { ["rr_name"] = "Keep me" };
+        var roleRow = new Entity("rr_jamsongrole", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) };
+        var suggestion = new Entity("rr_jamsuggestion", Guid.NewGuid()) {
+            ["rr_songid"] = new EntityReference("rr_jamsong", song.Id), ["rr_jamid"] = new EntityReference("rr_jam", jam)
+        };
+        var slot = new Entity("rr_jamslot", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id) };
+        var volunteer = new Entity("rr_jamvolunteer", Guid.NewGuid()) { ["rr_slotid"] = new EntityReference("rr_jamslot", slot.Id) };
+        slot["rr_selectedvolunteerid"] = new EntityReference("rr_jamvolunteer", volunteer.Id);
+        var play = new Entity("rr_jamplay", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id) };
+        foreach (var item in new[] {
+            song, otherSong, roleRow, suggestion, slot, volunteer, play,
+            new Entity("rr_jamsonglink", Guid.NewGuid()) { ["rr_songid"] = new EntityReference("rr_jamsong", song.Id) },
+            new Entity("rr_jamknowledge", Guid.NewGuid()) { ["rr_songroleid"] = new EntityReference("rr_jamsongrole", roleRow.Id) },
+            new Entity("rr_jamplayplayer", Guid.NewGuid()) { ["rr_playid"] = new EntityReference("rr_jamplay", play.Id) },
+            new Entity("rr_jammessage", Guid.NewGuid()) { ["rr_suggestionid"] = new EntityReference("rr_jamsuggestion", suggestion.Id) },
+            new Entity("rr_jammessage", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam) },
+            new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+                ["rr_contactid"] = new EntityReference("contact", jamAdmin), ["rr_isjamadmin"] = true }
+        }) service.Seed(item);
+        var payload = "{\"songId\":\"" + song.Id + "\"}";
+        RunCommand(service, role, jamAdmin, "deleteSong", payload, "Only a Random Rockers administrator can delete a song.");
+        RunCommand(service, role, user, "deleteSong", payload, "End the song in every jam before deleting it.");
+        if (service.Count("rr_jamsong") != 2 || service.Count("rr_jamknowledge") != 1)
+            throw new Exception("A rejected deletion changed song data.");
+        play["rr_endedat"] = DateTime.UtcNow;
+        RunCommand(service, role, user, "deleteSong", payload, null);
+        foreach (var table in new[] { "rr_jamsonglink", "rr_jamsongrole", "rr_jamknowledge", "rr_jamsuggestion", "rr_jamslot", "rr_jamvolunteer", "rr_jamplay", "rr_jamplayplayer" })
+            if (service.Count(table) != 0) throw new Exception("Associated records survived song deletion: " + table);
+        if (service.Count("rr_jamsong") != 1 || service.Count("rr_jammessage") != 1 || service.Count("rr_jamparticipant") != 1)
+            throw new Exception("Deleting a song affected unrelated records.");
+    }
+
+    private static void CheckReorder(Guid role, Guid siteAdmin)
+    {
+        var jam = Guid.NewGuid(); var admin = Guid.NewGuid(); var member = Guid.NewGuid();
+        var service = new SongService(role, siteAdmin, jam);
+        var participant = new Entity("rr_jamparticipant", Guid.NewGuid()) { ["rr_jamid"] = new EntityReference("rr_jam", jam),
+            ["rr_contactid"] = new EntityReference("contact", admin), ["rr_isjamadmin"] = true, ["rr_participationstatus"] = "Going" };
+        var songs = Enumerable.Range(1, 4).Select(i => new Entity("rr_jamsuggestion", Guid.NewGuid()) {
+            ["rr_jamid"] = new EntityReference("rr_jam", jam), ["rr_playorder"] = i, ["rr_isremoved"] = i == 4 }).ToArray();
+        service.Seed(participant); foreach (var song in songs) service.Seed(song);
+        string Payload(Entity source, Entity target, string position, params Entity[] expected) =>
+            "{\"suggestionId\":\"" + source.Id + "\",\"targetSuggestionId\":\"" + target.Id + "\",\"position\":\"" + position +
+            "\",\"expectedOrder\":[" + string.Join(",", expected.Select(x => "\"" + x.Id + "\"")) + "]}";
+        var move = Payload(songs[0], songs[2], "after", songs[0], songs[1], songs[2]);
+        RunCommand(service, role, siteAdmin, "reorder", move, "Only a jam administrator may reorder songs.");
+        RunCommand(service, role, member, "reorder", move, "Only a jam administrator may reorder songs.");
+        participant["rr_participationstatus"] = "Tentative";
+        RunCommand(service, role, admin, "reorder", move, "Only a jam administrator may reorder songs.");
+        participant["rr_participationstatus"] = "Going";
+        RunCommand(service, role, admin, "reorder", Payload(songs[0], songs[2], "after", songs[1], songs[0], songs[2]), "Set list changed. Refresh and try again.");
+        RunCommand(service, role, admin, "reorder", Payload(songs[0], songs[3], "after", songs[0], songs[1], songs[2]), "The song is not in this set list.");
+        RunCommand(service, role, admin, "reorder", move, null);
+        if (songs[1].GetAttributeValue<int>("rr_playorder") != 1 || songs[2].GetAttributeValue<int>("rr_playorder") != 2 ||
+            songs[0].GetAttributeValue<int>("rr_playorder") != 3 || songs[3].GetAttributeValue<int>("rr_playorder") != 4)
+            throw new Exception("Dragging a song did not preserve the intended set list order.");
+        RunCommand(service, role, admin, "reorder", move, "Set list changed. Refresh and try again.");
+        RunCommand(service, role, admin, "reorder", Payload(songs[0], songs[1], "before", songs[1], songs[2], songs[0]), null);
+        if (songs[0].GetAttributeValue<int>("rr_playorder") != 1 || songs[1].GetAttributeValue<int>("rr_playorder") != 2)
+            throw new Exception("Moving a song before another failed.");
+        RunCommand(service, role, admin, "reorder", "{\"suggestionId\":\"" + songs[0].Id + "\",\"direction\":\"down\"}", null);
+        if (songs[0].GetAttributeValue<int>("rr_playorder") != 2) throw new Exception("Existing arrow reordering failed.");
     }
 
     private static void CheckSongRemoval(Guid role, Guid user)

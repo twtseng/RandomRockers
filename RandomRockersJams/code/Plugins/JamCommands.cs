@@ -29,6 +29,7 @@ namespace JamOrganizer.Plugins
         private readonly Guid adminRole;
         private readonly Guid participantRole;
         private IOrganizationService service;
+        private IOrganizationService lockingService;
         private Guid contact;
         private Dictionary<string, object> input;
 
@@ -48,8 +49,10 @@ namespace JamOrganizer.Plugins
             if (target.Contains("rr_contactid") && (supplied == null || supplied.LogicalName != "contact" || supplied.Id != portal.PortalsContactId))
                 throw new InvalidPluginExecutionException("The player is determined by the signed-in portal session.");
             target["rr_contactid"] = new EntityReference("contact", portal.PortalsContactId);
-            service = ((IOrganizationServiceFactory)provider.GetService(typeof(IOrganizationServiceFactory))).CreateOrganizationService(null);
             contact = portal.PortalsContactId;
+            ContactAuditedService.Stamp(target, contact, true);
+            lockingService = ((IOrganizationServiceFactory)provider.GetService(typeof(IOrganizationServiceFactory))).CreateOrganizationService(null);
+            service = new ContactAuditedService(lockingService, contact);
             var serializer = new JavaScriptSerializer { MaxJsonLength = 100000 };
             try { input = serializer.Deserialize<Dictionary<string, object>>(target.GetAttributeValue<string>("rr_payload") ?? "{}"); }
             catch { throw new InvalidPluginExecutionException("Invalid command data."); }
@@ -65,26 +68,40 @@ namespace JamOrganizer.Plugins
                 case "setParticipationStatus": result = SetParticipationStatus(); break;
                 case "setParticipantStatus": result = SetParticipantStatus(); break;
                 case "searchParticipants": result = SearchParticipants(); break;
+                case "searchSongPlayers": result = SearchSongPlayers(); break;
                 case "addParticipants": result = AddParticipants(); break;
                 case "removeParticipant": result = RemoveParticipant(); break;
                 case "addSong": result = AddSong(); break;
                 case "editSong": result = EditSong(); break;
+                case "deleteSong": result = DeleteSong(); break;
+                case "addSongLink": result = AddSongLink(); break;
+                case "editSongLink": result = EditSongLink(); break;
+                case "deleteSongLink": result = DeleteSongLink(); break;
+                case "addJamLink": result = AddJamLink(); break;
+                case "editJamLink": result = EditJamLink(); break;
+                case "deleteJamLink": result = DeleteJamLink(); break;
                 case "addSongRole": result = AddSongRole(); break;
+                case "deleteSongRole": result = DeleteSongRole(); break;
+                case "setSongRoleRules": result = SetSongRoleRules(); break;
                 case "suggest": result = Suggest(); break;
                 case "suggestNewSong": result = SuggestNewSong(); break;
                 case "knowledge": result = Knowledge(); break;
+                case "setPlayerKnowledge": result = SetPlayerKnowledge(); break;
                 case "volunteer": result = Volunteer(); break;
                 case "withdraw": result = Withdraw(); break;
                 case "assign": result = Assign(); break;
                 case "assignParticipant": result = AssignParticipant(); break;
+                case "assignPlayedRole": result = AssignPlayedRole(); break;
                 case "addSlot": result = AddSlot(); break;
                 case "deleteSlot": result = DeleteSlot(); break;
                 case "setJamAdmin": result = SetJamAdmin(); break;
                 case "createJam": result = CreateJam(); break;
                 case "editJamDetails": result = EditJamDetails(); break;
                 case "cancelJam": result = CancelJam(); break;
+                case "deleteJam": result = DeleteJam(); break;
                 case "reorder": result = Reorder(); break;
                 case "setSongRemoved": result = SetSongRemoved(); break;
+                case "cloneSong": result = CloneSong(); break;
                 case "startJam": result = StartJam(); break;
                 case "endJam": result = EndJam(); break;
                 case "startSong": result = StartSong(); break;
@@ -159,8 +176,12 @@ namespace JamOrganizer.Plugins
         }
         private void RequireActiveSong(Guid suggestion)
         {
-            if (Get("rr_jamsuggestion", suggestion, "rr_isremoved").GetAttributeValue<bool>("rr_isremoved"))
+            var song = Get("rr_jamsuggestion", suggestion, "rr_isremoved");
+            if (song.GetAttributeValue<bool>("rr_isremoved"))
                 throw new InvalidPluginExecutionException("Restore the song before changing its sign-ups or roles.");
+            if (Find("rr_jamplay", new[] { "rr_endedat" }, "rr_suggestionid", suggestion)
+                    .Any(play => play.GetAttributeValue<DateTime?>("rr_endedat") != null))
+                throw new InvalidPluginExecutionException("Replay the song to change sign-ups or roles.");
         }
         private bool GlobalAdmin()
         {
@@ -184,11 +205,23 @@ namespace JamOrganizer.Plugins
         {
             return participant.GetAttributeValue<string>("rr_participationstatus") ?? "Going";
         }
-        private bool IsGoing(Guid jam, Guid player)
+        private bool IsConfirmedParticipant(Guid jam, Guid player)
         {
             var participants = Find("rr_jamparticipant", new[] { "rr_participationstatus" }, "rr_jamid", jam, "rr_contactid", player);
             if (participants.Count > 1) throw new InvalidPluginExecutionException("Duplicate jam participants require administrator attention.");
-            return participants.Count == 1 && string.Equals(ParticipationStatus(participants[0]), "Going", StringComparison.Ordinal);
+            return participants.Count == 1 && ConfirmedAttendance(participants[0], jam);
+        }
+        private bool ConfirmedAttendance(Entity participant, Guid jam)
+        {
+            var status = ParticipationStatus(participant);
+            return status == "Going" || (status == "Went" && Get("rr_jam", jam, "rr_jamstatus").GetAttributeValue<string>("rr_jamstatus") == "Ended");
+        }
+        private string StatusForJam(Guid jam, string status)
+        {
+            ValidateParticipationStatus(status);
+            var ended = Get("rr_jam", jam, "rr_jamstatus").GetAttributeValue<string>("rr_jamstatus") == "Ended";
+            if (status == "Went" && !ended) throw new InvalidPluginExecutionException("Went is only available for ended jams.");
+            return ended && status == "Going" ? "Went" : status;
         }
         private void RequireParticipant(Guid jam)
         {
@@ -199,19 +232,19 @@ namespace JamOrganizer.Plugins
         private void RequireAdmin(Guid jam)
         {
             var participant = Participant(jam);
-            if (!(participant != null && participant.GetAttributeValue<bool>("rr_isjamadmin") && ParticipationStatus(participant) == "Going") && !GlobalAdmin())
+            if (!(participant != null && participant.GetAttributeValue<bool>("rr_isjamadmin") && ConfirmedAttendance(participant, jam)) && !GlobalAdmin())
                 throw new InvalidPluginExecutionException("Only a jam administrator may do that.");
         }
         private Entity LockJam(Guid id)
         {
             var jam = Get("rr_jam", id, "rr_name", "rr_startedat", "rr_plannedstart", "rr_jamstatus", "rr_description");
-            service.Update(new Entity("rr_jam", id) { ["rr_name"] = jam.GetAttributeValue<string>("rr_name") });
+            lockingService.Update(new Entity("rr_jam", id) { ["rr_name"] = jam.GetAttributeValue<string>("rr_name") });
             return Get("rr_jam", id, "rr_name", "rr_startedat", "rr_plannedstart", "rr_jamstatus", "rr_description");
         }
         private Entity LockSong(Guid id)
         {
             var song = Get("rr_jamsong", id, "rr_name");
-            service.Update(new Entity("rr_jamsong", id) { ["rr_name"] = song.GetAttributeValue<string>("rr_name") });
+            lockingService.Update(new Entity("rr_jamsong", id) { ["rr_name"] = song.GetAttributeValue<string>("rr_name") });
             return Get("rr_jamsong", id, "rr_name");
         }
         private string PlayerName(Guid id)
@@ -225,7 +258,7 @@ namespace JamOrganizer.Plugins
             var note = RawText("note", 4000);
             var expected = RawText("expectedNote", 4000);
             LockJam(jam);
-            if (!IsGoing(jam, contact))
+            if (!IsConfirmedParticipant(jam, contact))
                 throw new InvalidPluginExecutionException("Only Going participants can edit notes.");
             var suggestion = Get("rr_jamsuggestion", suggestionId, "rr_jamid", "rr_notes");
             if (Related(suggestion, "rr_jamid") != jam)
@@ -242,7 +275,7 @@ namespace JamOrganizer.Plugins
             var suggestionText = Text("suggestionId", 36, false);
             LockJam(jam);
             var participant = Participant(jam);
-            if (participant == null || (ParticipationStatus(participant) != "Going" && ParticipationStatus(participant) != "Tentative"))
+            if (participant == null || (!ConfirmedAttendance(participant, jam) && ParticipationStatus(participant) != "Tentative"))
                 throw new InvalidPluginExecutionException("Only Going or Tentative participants can post messages.");
             var row = new Entity("rr_jammessage") {
                 ["rr_name"] = "Jam message", ["rr_message"] = message,
@@ -280,6 +313,7 @@ namespace JamOrganizer.Plugins
             var participant = Get("rr_jamparticipant", id, "rr_jamid");
             var jam = Related(participant, "rr_jamid");
             LockJam(jam); RequireAdmin(jam);
+            status = StatusForJam(jam, status);
             participant = Get("rr_jamparticipant", id, "rr_jamid", "rr_contactid", "rr_isjamadmin", "rr_participationstatus");
             if (Related(participant, "rr_jamid") != jam) throw new InvalidPluginExecutionException("Participant changed jams. Refresh and try again.");
             return UpdateParticipantStatus(participant, jam, Related(participant, "rr_contactid"), status);
@@ -289,9 +323,18 @@ namespace JamOrganizer.Plugins
             var jam = Id("jamId");
             if (!HasRole(participantRole, contact) && !GlobalAdmin())
                 throw new InvalidPluginExecutionException("Only Jam participants or Administrators can search for participants.");
+            Get("rr_jam", jam, "rr_name");
+            return SearchParticipantDirectory();
+        }
+        private object SearchSongPlayers()
+        {
+            if (!GlobalAdmin()) throw new InvalidPluginExecutionException("Only a Random Rockers administrator can manage song players.");
+            return SearchParticipantDirectory();
+        }
+        private object SearchParticipantDirectory()
+        {
             if (participantRole == Guid.Empty || participantRole == adminRole)
                 throw new InvalidPluginExecutionException("The Jam participants role is not configured.");
-            Get("rr_jam", jam, "rr_name");
             var search = Text("search", 100, false) ?? "";
             var query = new QueryExpression("contact") { ColumnSet = new ColumnSet("fullname"), TopCount = 21 };
             query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0);
@@ -345,7 +388,7 @@ namespace JamOrganizer.Plugins
                 var name = person.GetAttributeValue<string>("fullname");
                 service.Create(new Entity("rr_jamparticipant") {
                     ["rr_name"] = name, ["rr_playername"] = name, ["rr_jamid"] = Ref("rr_jam", jam),
-                    ["rr_contactid"] = Ref("contact", person.Id), ["rr_isjamadmin"] = false, ["rr_participationstatus"] = "Going"
+                    ["rr_contactid"] = Ref("contact", person.Id), ["rr_isjamadmin"] = false, ["rr_participationstatus"] = StatusForJam(jam, "Going")
                 });
             }
             return new { added = people.Count };
@@ -360,7 +403,7 @@ namespace JamOrganizer.Plugins
             if (Find("rr_jamplay", new[] { "rr_endedat" }, "rr_jamid", jam).Any(play => play.GetAttributeValue<DateTime?>("rr_endedat") == null))
                 throw new InvalidPluginExecutionException("Stop the current song before removing participants.");
             if (person.GetAttributeValue<bool>("rr_isjamadmin") && !Find("rr_jamparticipant", new[] { "rr_isjamadmin", "rr_participationstatus" }, "rr_jamid", jam)
-                .Any(other => other.Id != id && other.GetAttributeValue<bool>("rr_isjamadmin") && ParticipationStatus(other) == "Going"))
+                .Any(other => other.Id != id && other.GetAttributeValue<bool>("rr_isjamadmin") && ConfirmedAttendance(other, jam)))
                 throw new InvalidPluginExecutionException("Assign another Going jam administrator before removing this participant.");
             var player = Related(person, "rr_contactid");
             foreach (var suggestion in Find("rr_jamsuggestion", new[] { "rr_name" }, "rr_jamid", jam))
@@ -379,6 +422,7 @@ namespace JamOrganizer.Plugins
         {
             ValidateParticipationStatus(status);
             LockJam(jam);
+            status = StatusForJam(jam, status);
             var participant = Participant(jam);
             if (participant == null)
             {
@@ -394,17 +438,18 @@ namespace JamOrganizer.Plugins
         }
         private static void ValidateParticipationStatus(string status)
         {
-            if (status != "Going" && status != "Tentative" && status != "DroppedOut")
-                throw new InvalidPluginExecutionException("Choose Going, Tentative, or DroppedOut.");
+            if (status != "Going" && status != "Went" && status != "Tentative" && status != "DroppedOut")
+                throw new InvalidPluginExecutionException("Choose Going, Went, Tentative, or DroppedOut.");
         }
         private object UpdateParticipantStatus(Entity participant, Guid jam, Guid player, string status)
         {
-            if (status != "Going" && participant.GetAttributeValue<bool>("rr_isjamadmin"))
+            var confirmed = status == "Going" || status == "Went";
+            if (!confirmed && participant.GetAttributeValue<bool>("rr_isjamadmin"))
                 throw new InvalidPluginExecutionException("Jam administrators must be Going. Remove your administrator role before changing attendance.");
-            if (status != "Going" && Find("rr_jamplay", new[] { "rr_endedat" }, "rr_jamid", jam)
+            if (!confirmed && Find("rr_jamplay", new[] { "rr_endedat" }, "rr_jamid", jam)
                 .Any(x => x.GetAttributeValue<DateTime?>("rr_endedat") == null))
                 throw new InvalidPluginExecutionException("Participation status cannot change while a song is in progress.");
-            if (status != "Going" && ParticipationStatus(participant) != status)
+            if (!confirmed && ParticipationStatus(participant) != status)
                 ClearSelectedRoles(jam, player);
             service.Update(new Entity("rr_jamparticipant", participant.Id) { ["rr_participationstatus"] = status });
             return new { id = participant.Id, status };
@@ -461,8 +506,9 @@ namespace JamOrganizer.Plugins
         private static void ValidateSongLink(string link)
         {
             Uri url;
-            if (!Uri.TryCreate(link, UriKind.Absolute, out url) || (url.Scheme != "https" && url.Scheme != "http"))
-                throw new InvalidPluginExecutionException("Enter a valid HTTP or HTTPS video link.");
+            if (link.Any(char.IsWhiteSpace) || !Uri.TryCreate(link, UriKind.Absolute, out url) ||
+                (url.Scheme != "https" && url.Scheme != "http") || string.IsNullOrEmpty(url.Host))
+                throw new InvalidPluginExecutionException("Enter a valid HTTP or HTTPS link.");
         }
         private decimal? OptionalDuration(string key)
         {
@@ -474,23 +520,163 @@ namespace JamOrganizer.Plugins
         private object EditSong()
         {
             var songId = Id("songId");
-            if (!input.ContainsKey("link") || !input.ContainsKey("expectedLink"))
+            var legacyLink = input.ContainsKey("link") || input.ContainsKey("expectedLink");
+            if (legacyLink && (!input.ContainsKey("link") || !input.ContainsKey("expectedLink")))
                 throw new InvalidPluginExecutionException("Song link and its previous value are required.");
-            var link = Text("link", 2048, false) ?? "";
-            var expectedLink = Text("expectedLink", 2048, false) ?? "";
-            if (link.Length > 0) ValidateSongLink(link);
+            var link = legacyLink ? Text("link", 2048, false) ?? "" : null;
+            var expectedLink = legacyLink ? Text("expectedLink", 2048, false) ?? "" : null;
+            if (legacyLink && link.Length > 0) ValidateSongLink(link);
             var duration = OptionalDuration("durationMinutes");
             var expectedDuration = OptionalDuration("expectedDurationMinutes");
+            var hasNotes = input.ContainsKey("note") || input.ContainsKey("expectedNote");
+            Entity suggestion = null;
+            string note = null;
+            if (hasNotes)
+            {
+                if (!input.ContainsKey("note") || !input.ContainsKey("expectedNote"))
+                    throw new InvalidPluginExecutionException("Song notes and their previous value are required.");
+                var jamId = Id("jamId");
+                var suggestionId = Id("suggestionId");
+                note = RawText("note", 4000);
+                var expectedNote = RawText("expectedNote", 4000);
+                LockJam(jamId);
+                if (!IsConfirmedParticipant(jamId, contact)) throw new InvalidPluginExecutionException("Only Going participants can edit notes.");
+                suggestion = Get("rr_jamsuggestion", suggestionId, "rr_jamid", "rr_songid", "rr_notes");
+                if (Related(suggestion, "rr_jamid") != jamId || Related(suggestion, "rr_songid") != songId)
+                    throw new InvalidPluginExecutionException("The song is not in this jam.");
+                if ((suggestion.GetAttributeValue<string>("rr_notes") ?? "") != expectedNote)
+                    throw new InvalidPluginExecutionException("Notes changed. Close and reopen them before saving.");
+            }
             LockSong(songId);
             var current = Get("rr_jamsong", songId, "rr_link", "rr_durmins");
-            if (!string.Equals(current.GetAttributeValue<string>("rr_link") ?? "", expectedLink, StringComparison.Ordinal) ||
+            if ((legacyLink && !string.Equals(current.GetAttributeValue<string>("rr_link") ?? "", expectedLink, StringComparison.Ordinal)) ||
                 current.GetAttributeValue<decimal?>("rr_durmins") != expectedDuration)
                 throw new InvalidPluginExecutionException("Song details changed. Refresh and try again.");
-            service.Update(new Entity("rr_jamsong", songId) {
-                ["rr_link"] = link.Length == 0 ? null : link,
-                ["rr_durmins"] = duration.HasValue ? (object)duration.Value : null
-            });
+            var update = new Entity("rr_jamsong", songId) { ["rr_durmins"] = duration.HasValue ? (object)duration.Value : null };
+            if (legacyLink) update["rr_link"] = link.Length == 0 ? null : link;
+            service.Update(update);
+            if (suggestion != null) service.Update(new Entity("rr_jamsuggestion", suggestion.Id) { ["rr_notes"] = note });
             return new { updated = true };
+        }
+        private object AddSongLink()
+        {
+            var song = Id("songId");
+            var name = Text("text", 200); var url = Text("url", 2048);
+            ValidateSongLink(url);
+            LockSong(song);
+            var id = service.Create(new Entity("rr_jamsonglink") {
+                ["rr_name"] = name, ["rr_url"] = url, ["rr_songid"] = Ref("rr_jamsong", song)
+            });
+            return new { id };
+        }
+        private Entity LockSongLink()
+        {
+            var id = Id("linkId");
+            var link = Get("rr_jamsonglink", id, "rr_songid");
+            LockSong(Related(link, "rr_songid"));
+            link = Get("rr_jamsonglink", id, "rr_name", "rr_url", "rr_songid");
+            if (!string.Equals(link.GetAttributeValue<string>("rr_name") ?? "", Text("expectedText", 200), StringComparison.Ordinal) ||
+                !string.Equals(link.GetAttributeValue<string>("rr_url") ?? "", Text("expectedUrl", 2048), StringComparison.Ordinal))
+                throw new InvalidPluginExecutionException("Link changed. Refresh and try again.");
+            return link;
+        }
+        private object EditSongLink()
+        {
+            var name = Text("text", 200); var url = Text("url", 2048);
+            ValidateSongLink(url);
+            var link = LockSongLink();
+            service.Update(new Entity("rr_jamsonglink", link.Id) { ["rr_name"] = name, ["rr_url"] = url });
+            return new { updated = true };
+        }
+        private object DeleteSongLink()
+        {
+            var link = LockSongLink();
+            service.Delete("rr_jamsonglink", link.Id);
+            return new { deleted = true };
+        }
+        private object AddJamLink()
+        {
+            var jam = Id("jamId");
+            LockJam(jam); RequireAdmin(jam);
+            var name = Text("text", 200); var url = Text("url", 2048);
+            ValidateSongLink(url);
+            var id = service.Create(new Entity("rr_jamlink") {
+                ["rr_name"] = name, ["rr_url"] = url, ["rr_jamid"] = Ref("rr_jam", jam)
+            });
+            return new { id };
+        }
+        private Entity LockJamLink()
+        {
+            var jam = Id("jamId"); var id = Id("linkId");
+            LockJam(jam); RequireAdmin(jam);
+            var link = Get("rr_jamlink", id, "rr_jamid", "rr_name", "rr_url");
+            if (Related(link, "rr_jamid") != jam) throw new InvalidPluginExecutionException("The link is not in this jam.");
+            if ((link.GetAttributeValue<string>("rr_name") ?? "") != Text("expectedText", 200) ||
+                (link.GetAttributeValue<string>("rr_url") ?? "") != Text("expectedUrl", 2048))
+                throw new InvalidPluginExecutionException("Link changed. Refresh and try again.");
+            return link;
+        }
+        private object EditJamLink()
+        {
+            var link = LockJamLink();
+            var name = Text("text", 200); var url = Text("url", 2048);
+            ValidateSongLink(url);
+            service.Update(new Entity("rr_jamlink", link.Id) { ["rr_name"] = name, ["rr_url"] = url });
+            return new { updated = true };
+        }
+        private object DeleteJamLink()
+        {
+            var link = LockJamLink(); service.Delete("rr_jamlink", link.Id);
+            return new { deleted = true };
+        }
+        private object DeleteSong()
+        {
+            if (!GlobalAdmin()) throw new InvalidPluginExecutionException("Only a Random Rockers administrator can delete a song.");
+            var songId = Id("songId");
+            Get("rr_jamsong", songId, "rr_name");
+            var suggestions = Find("rr_jamsuggestion", new[] { "rr_jamid" }, "rr_songid", songId);
+            var locked = new HashSet<Guid>();
+            foreach (var jamId in suggestions.Select(s => Related(s, "rr_jamid")).Distinct().OrderBy(id => id))
+            {
+                LockJam(jamId);
+                locked.Add(jamId);
+            }
+            LockSong(songId);
+            suggestions = Find("rr_jamsuggestion", new[] { "rr_jamid" }, "rr_songid", songId);
+            foreach (var jamId in suggestions.Select(s => Related(s, "rr_jamid")).Distinct().OrderBy(id => id))
+                if (locked.Add(jamId)) LockJam(jamId);
+            if (suggestions.Any(s => SongInProgress(s.Id)))
+                throw new InvalidPluginExecutionException("End the song in every jam before deleting it.");
+            foreach (var suggestion in suggestions)
+            {
+                foreach (var play in Find("rr_jamplay", new[] { "rr_name" }, "rr_suggestionid", suggestion.Id))
+                {
+                    foreach (var player in Find("rr_jamplayplayer", new[] { "rr_name" }, "rr_playid", play.Id))
+                        service.Delete(player.LogicalName, player.Id);
+                    service.Delete(play.LogicalName, play.Id);
+                }
+                foreach (var message in Find("rr_jammessage", new[] { "rr_name" }, "rr_suggestionid", suggestion.Id))
+                    service.Delete(message.LogicalName, message.Id);
+                foreach (var slot in Find("rr_jamslot", new[] { "rr_selectedvolunteerid" }, "rr_suggestionid", suggestion.Id))
+                {
+                    if (slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid") != null)
+                        service.Update(new Entity("rr_jamslot", slot.Id) { ["rr_selectedvolunteerid"] = null });
+                    foreach (var volunteer in Find("rr_jamvolunteer", new[] { "rr_name" }, "rr_slotid", slot.Id))
+                        service.Delete(volunteer.LogicalName, volunteer.Id);
+                    service.Delete(slot.LogicalName, slot.Id);
+                }
+                service.Delete(suggestion.LogicalName, suggestion.Id);
+            }
+            foreach (var role in Find("rr_jamsongrole", new[] { "rr_name" }, "rr_songid", songId))
+            {
+                foreach (var knowledge in Find("rr_jamknowledge", new[] { "rr_name" }, "rr_songroleid", role.Id))
+                    service.Delete(knowledge.LogicalName, knowledge.Id);
+                service.Delete(role.LogicalName, role.Id);
+            }
+            foreach (var link in Find("rr_jamsonglink", new[] { "rr_name" }, "rr_songid", songId))
+                service.Delete(link.LogicalName, link.Id);
+            service.Delete("rr_jamsong", songId);
+            return new { deleted = true };
         }
         private static IEnumerable<string> RoleNames(string roles)
         {
@@ -518,6 +704,87 @@ namespace JamOrganizer.Plugins
             var role = Text("role", 100);
             var id = EnsureSongRole(song, role);
             return new { id };
+        }
+        private object DeleteSongRole()
+        {
+            if (!GlobalAdmin()) throw new InvalidPluginExecutionException("Only a Random Rockers administrator can remove song parts.");
+            var song = Id("songId"); var roleId = Id("songRoleId");
+            if (!input.ContainsKey("expectedRole")) throw new InvalidPluginExecutionException("The previous part name is required.");
+            var expected = RawText("expectedRole", 100);
+            LockSong(song);
+            var record = Get("rr_jamsongrole", roleId, "rr_songid", "rr_role");
+            var name = record.GetAttributeValue<string>("rr_role") ?? "";
+            if (Related(record, "rr_songid") != song || name != expected)
+                throw new InvalidPluginExecutionException("The song part changed. Refresh and try again.");
+            var songRecord = Get("rr_jamsong", song, "rr_rolerules");
+            var raw = songRecord.GetAttributeValue<string>("rr_rolerules") ?? "";
+            var otherSameName = Find("rr_jamsongrole", new[] { "rr_role" }, "rr_songid", song)
+                .Any(item => item.Id != roleId && string.Equals((item.GetAttributeValue<string>("rr_role") ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (!otherSameName && !string.IsNullOrWhiteSpace(name) && raw.Length > 0)
+            {
+                object[] rules;
+                try { rules = new JavaScriptSerializer().DeserializeObject(raw) as object[]; }
+                catch { rules = null; }
+                if (raw.Length > 10000 || rules == null || rules.Length > 100)
+                    throw new InvalidPluginExecutionException("Song part compatibility settings are invalid. Clear them before removing a part.");
+                var retained = new List<object>(); var pairs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var item in rules)
+                {
+                    var rule = item as Dictionary<string, object>;
+                    if (rule == null || rule.Count != 3 || !rule.ContainsKey("a") || !rule.ContainsKey("b") || !rule.ContainsKey("mode") ||
+                        !(rule["a"] is string) || !(rule["b"] is string) || !(rule["mode"] is string))
+                        throw new InvalidPluginExecutionException("Song part compatibility settings are invalid. Clear them before removing a part.");
+                    var a = ((string)rule["a"]).Trim(); var b = ((string)rule["b"]).Trim(); var mode = (string)rule["mode"];
+                    var first = string.Compare(a, b, StringComparison.OrdinalIgnoreCase) < 0 ? a : b;
+                    var second = first == a ? b : a;
+                    if (a.Length == 0 || b.Length == 0 || a.Length > 100 || b.Length > 100 ||
+                        string.Equals(a, b, StringComparison.OrdinalIgnoreCase) || (mode != "allow" && mode != "deny") ||
+                        !pairs.Add(first.Length.ToString(CultureInfo.InvariantCulture) + ":" + first + second))
+                        throw new InvalidPluginExecutionException("Song part compatibility settings are invalid. Clear them before removing a part.");
+                    if (!string.Equals(a, name.Trim(), StringComparison.OrdinalIgnoreCase) && !string.Equals(b, name.Trim(), StringComparison.OrdinalIgnoreCase)) retained.Add(item);
+                }
+                if (retained.Count != rules.Length)
+                    service.Update(new Entity("rr_jamsong", song) { ["rr_rolerules"] = new JavaScriptSerializer().Serialize(retained) });
+            }
+            foreach (var knowledge in Find("rr_jamknowledge", new[] { "rr_name" }, "rr_songroleid", roleId))
+                service.Delete(knowledge.LogicalName, knowledge.Id);
+            service.Delete("rr_jamsongrole", roleId);
+            return new { deleted = true };
+        }
+        private object SetSongRoleRules()
+        {
+            var song = Id("songId");
+            var value = RawText("rules", 10000); var expected = RawText("expectedRules", 10000);
+            if (!input.ContainsKey("rules") || !input.ContainsKey("expectedRules"))
+                throw new InvalidPluginExecutionException("Role rules and their previous value are required.");
+            LockSong(song);
+            var current = Get("rr_jamsong", song, "rr_rolerules");
+            if ((current.GetAttributeValue<string>("rr_rolerules") ?? "") != expected)
+                throw new InvalidPluginExecutionException("Role rules changed. Refresh and try again.");
+            object[] rules;
+            try { rules = new JavaScriptSerializer().DeserializeObject(value) as object[]; }
+            catch { throw new InvalidPluginExecutionException("Invalid role rules."); }
+            if (rules == null || rules.Length > 100) throw new InvalidPluginExecutionException("Invalid role rules.");
+            var names = new HashSet<string>(Find("rr_jamsongrole", new[] { "rr_role" }, "rr_songid", song)
+                .Select(role => (role.GetAttributeValue<string>("rr_role") ?? "").Trim()), StringComparer.OrdinalIgnoreCase);
+            var pairs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in rules)
+            {
+                var rule = item as Dictionary<string, object>;
+                if (rule == null || rule.Count != 3 || !rule.ContainsKey("a") || !rule.ContainsKey("b") || !rule.ContainsKey("mode") ||
+                    !(rule["a"] is string) || !(rule["b"] is string) || !(rule["mode"] is string))
+                    throw new InvalidPluginExecutionException("Invalid role rules.");
+                var a = ((string)rule["a"]).Trim(); var b = ((string)rule["b"]).Trim(); var mode = (string)rule["mode"];
+                if (a.Length == 0 || b.Length == 0 || a.Length > 100 || b.Length > 100 ||
+                    !names.Contains(a) || !names.Contains(b) || string.Equals(a, b, StringComparison.OrdinalIgnoreCase) ||
+                    (mode != "allow" && mode != "deny")) throw new InvalidPluginExecutionException("Invalid role rules.");
+                var first = string.Compare(a, b, StringComparison.OrdinalIgnoreCase) < 0 ? a : b;
+                var second = first == a ? b : a;
+                var pair = first.Length.ToString(CultureInfo.InvariantCulture) + ":" + first + second;
+                if (!pairs.Add(pair)) throw new InvalidPluginExecutionException("Duplicate role rules.");
+            }
+            service.Update(new Entity("rr_jamsong", song) { ["rr_rolerules"] = value });
+            return new { updated = true };
         }
         private object Suggest()
         {
@@ -560,11 +827,34 @@ namespace JamOrganizer.Plugins
         private object Knowledge()
         {
             var role = Id("songRoleId");
+            var roleRecord = Get("rr_jamsongrole", role, "rr_songid");
+            LockSong(Related(roleRecord, "rr_songid"));
             Get("rr_jamsongrole", role, "rr_name");
             var known = input.ContainsKey("known") && Convert.ToBoolean(input["known"], CultureInfo.InvariantCulture);
             var records = Find("rr_jamknowledge", new[] { "rr_name" }, "rr_contactid", contact, "rr_songroleid", role);
             if (known && records.Count == 0)
                 service.Create(new Entity("rr_jamknowledge") { ["rr_name"] = PlayerName(contact), ["rr_contactid"] = Ref("contact", contact), ["rr_songroleid"] = Ref("rr_jamsongrole", role) });
+            if (!known) foreach (var record in records) service.Delete(record.LogicalName, record.Id);
+            return new { known };
+        }
+        private object SetPlayerKnowledge()
+        {
+            if (!GlobalAdmin()) throw new InvalidPluginExecutionException("Only a Random Rockers administrator can manage song players.");
+            var role = Id("songRoleId"); var player = Id("contactId");
+            var roleRecord = Get("rr_jamsongrole", role, "rr_songid");
+            LockSong(Related(roleRecord, "rr_songid"));
+            Get("rr_jamsongrole", role, "rr_name");
+            var known = input.ContainsKey("known") && Convert.ToBoolean(input["known"], CultureInfo.InvariantCulture);
+            var records = Find("rr_jamknowledge", new[] { "rr_name" }, "rr_contactid", player, "rr_songroleid", role);
+            if (known && records.Count == 0)
+            {
+                if (participantRole == Guid.Empty || participantRole == adminRole)
+                    throw new InvalidPluginExecutionException("The Jam participants role is not configured.");
+                var person = Get("contact", player, "fullname", "statecode");
+                if (person.GetAttributeValue<OptionSetValue>("statecode")?.Value != 0 || string.IsNullOrWhiteSpace(person.GetAttributeValue<string>("fullname")) || !HasRole(participantRole, player))
+                    throw new InvalidPluginExecutionException("Only active Jam participants with a name can be added.");
+                service.Create(new Entity("rr_jamknowledge") { ["rr_name"] = person.GetAttributeValue<string>("fullname"), ["rr_contactid"] = Ref("contact", player), ["rr_songroleid"] = Ref("rr_jamsongrole", role) });
+            }
             if (!known) foreach (var record in records) service.Delete(record.LogicalName, record.Id);
             return new { known };
         }
@@ -615,7 +905,7 @@ namespace JamOrganizer.Plugins
                 var volunteer = Get("rr_jamvolunteer", id, "rr_slotid", "rr_contactid");
                 if (Related(volunteer, "rr_slotid") != slot) throw new InvalidPluginExecutionException("Select a volunteer for this role.");
                 var player = Related(volunteer, "rr_contactid");
-                if (!IsGoing(jam, player))
+                if (!IsConfirmedParticipant(jam, player))
                     throw new InvalidPluginExecutionException("Only a player marked Going can be selected.");
                 selected = Ref("rr_jamvolunteer", id);
             }
@@ -629,7 +919,7 @@ namespace JamOrganizer.Plugins
             var suggestion = Related(Get("rr_jamslot", slot, "rr_suggestionid"), "rr_suggestionid");
             RequireActiveSong(suggestion);
             if (SongInProgress(suggestion)) throw new InvalidPluginExecutionException("Roles cannot change while this song is in progress.");
-            if (!IsGoing(jam, player)) throw new InvalidPluginExecutionException("Only a player marked Going can be selected.");
+            if (!IsConfirmedParticipant(jam, player)) throw new InvalidPluginExecutionException("Only a player marked Going can be selected.");
             var volunteers = Find("rr_jamvolunteer", new[] { "rr_name" }, "rr_slotid", slot, "rr_contactid", player);
             if (volunteers.Count > 1) throw new InvalidPluginExecutionException("Duplicate role sign-ups require administrator attention.");
             Guid volunteer;
@@ -644,21 +934,123 @@ namespace JamOrganizer.Plugins
             service.Update(new Entity("rr_jamslot", slot) { ["rr_selectedvolunteerid"] = Ref("rr_jamvolunteer", volunteer) });
             return new { assigned = true };
         }
+        private object AssignPlayedRole()
+        {
+            var slotId = Id("slotId"); var playId = Id("playId");
+            var playerText = Text("contactId", 36, false);
+            var expectedText = Text("expectedVolunteerId", 36, false);
+            Guid playerId = Guid.Empty, expectedVolunteer = Guid.Empty;
+            if (!string.IsNullOrEmpty(playerText) && (!Guid.TryParse(playerText, out playerId) || playerId == Guid.Empty))
+                throw new InvalidPluginExecutionException("Invalid contactId.");
+            if (!string.IsNullOrEmpty(expectedText) && (!Guid.TryParse(expectedText, out expectedVolunteer) || expectedVolunteer == Guid.Empty))
+                throw new InvalidPluginExecutionException("Invalid expectedVolunteerId.");
+            var expectedPlayers = PlayerIds("expectedPlayerIds");
+            var jamId = JamForSlot(slotId); LockJam(jamId); RequireAdmin(jamId);
+            var slot = Get("rr_jamslot", slotId, "rr_suggestionid", "rr_selectedvolunteerid");
+            var suggestionId = Related(slot, "rr_suggestionid");
+            var suggestion = Get("rr_jamsuggestion", suggestionId, "rr_isremoved");
+            if (suggestion.GetAttributeValue<bool>("rr_isremoved")) throw new InvalidPluginExecutionException("Restore the song before changing its roles.");
+            var plays = Find("rr_jamplay", new[] { "rr_startedat", "rr_endedat" }, "rr_suggestionid", suggestionId);
+            var current = plays.Where(item => item.GetAttributeValue<DateTime?>("rr_endedat") == null)
+                .OrderByDescending(item => item.GetAttributeValue<DateTime?>("rr_startedat")).ThenBy(item => item.Id).FirstOrDefault() ??
+                plays.OrderByDescending(item => item.GetAttributeValue<DateTime?>("rr_startedat")).ThenBy(item => item.Id).FirstOrDefault();
+            if (current == null || current.Id != playId) throw new InvalidPluginExecutionException("The song play changed. Refresh and try again.");
+            var oldRef = slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid");
+            if ((oldRef?.Id ?? Guid.Empty) != expectedVolunteer) throw new InvalidPluginExecutionException("The role changed. Refresh and try again.");
+            var records = Find("rr_jamplayplayer", new[] { "rr_contactid" }, "rr_playid", playId);
+            var recorded = new HashSet<Guid>();
+            foreach (var record in records)
+            {
+                var reference = record.GetAttributeValue<EntityReference>("rr_contactid");
+                if (reference == null || !recorded.Add(reference.Id)) throw new InvalidPluginExecutionException("The play has invalid player records; contact an administrator.");
+            }
+            if (!recorded.SetEquals(expectedPlayers)) throw new InvalidPluginExecutionException("Play statistics changed. Refresh and try again.");
+            Guid oldPlayer = Guid.Empty;
+            if (oldRef != null)
+            {
+                var old = Get("rr_jamvolunteer", oldRef.Id, "rr_contactid", "rr_slotid");
+                if (Related(old, "rr_slotid") != slotId) throw new InvalidPluginExecutionException("The selected performer does not belong to this role.");
+                oldPlayer = Related(old, "rr_contactid");
+            }
+            Entity chosen = null;
+            if (playerId != Guid.Empty)
+            {
+                var participants = Find("rr_jamparticipant", new[] { "rr_contactid" }, "rr_jamid", jamId, "rr_contactid", playerId);
+                if (participants.Count != 1) throw new InvalidPluginExecutionException("Select a participant in this jam.");
+                var volunteers = Find("rr_jamvolunteer", new[] { "rr_contactid" }, "rr_slotid", slotId, "rr_contactid", playerId);
+                if (volunteers.Count > 1) throw new InvalidPluginExecutionException("Duplicate role sign-ups require administrator attention.");
+                chosen = volunteers.FirstOrDefault();
+            }
+            var oldStillSelected = false;
+            if (oldPlayer != Guid.Empty && oldPlayer != playerId)
+                foreach (var other in Find("rr_jamslot", new[] { "rr_selectedvolunteerid" }, "rr_suggestionid", suggestionId).Where(item => item.Id != slotId))
+                {
+                    var reference = other.GetAttributeValue<EntityReference>("rr_selectedvolunteerid");
+                    if (reference != null && Related(Get("rr_jamvolunteer", reference.Id, "rr_contactid"), "rr_contactid") == oldPlayer) { oldStillSelected = true; break; }
+                }
+            if (playerId != Guid.Empty && chosen == null)
+            {
+                var name = PlayerName(playerId);
+                var id = service.Create(new Entity("rr_jamvolunteer") {
+                    ["rr_name"] = name, ["rr_playername"] = name, ["rr_contactid"] = Ref("contact", playerId), ["rr_slotid"] = Ref("rr_jamslot", slotId)
+                });
+                chosen = new Entity("rr_jamvolunteer", id);
+            }
+            service.Update(new Entity("rr_jamslot", slotId) { ["rr_selectedvolunteerid"] = chosen == null ? null : Ref("rr_jamvolunteer", chosen.Id) });
+            if (oldPlayer != Guid.Empty && oldPlayer != playerId && !oldStillSelected)
+                foreach (var record in records.Where(item => Related(item, "rr_contactid") == oldPlayer)) service.Delete("rr_jamplayplayer", record.Id);
+            if (playerId != Guid.Empty && !recorded.Contains(playerId))
+            {
+                var name = PlayerName(playerId);
+                service.Create(new Entity("rr_jamplayplayer") { ["rr_name"] = name, ["rr_playername"] = name,
+                    ["rr_playid"] = Ref("rr_jamplay", playId), ["rr_contactid"] = Ref("contact", playerId) });
+            }
+            return new { assigned = chosen != null };
+        }
         private object Reorder()
         {
             var suggestionId = Id("suggestionId");
             var suggestion = Get("rr_jamsuggestion", suggestionId, "rr_jamid");
             var jam = Related(suggestion, "rr_jamid");
-            LockJam(jam); RequireAdmin(jam);
-            var direction = Text("direction", 4);
-            if (direction != "up" && direction != "down") throw new InvalidPluginExecutionException("Invalid direction.");
+            LockJam(jam);
+            var admin = Participant(jam);
+            if (admin == null || !admin.GetAttributeValue<bool>("rr_isjamadmin") || !ConfirmedAttendance(admin, jam))
+                throw new InvalidPluginExecutionException("Only a jam administrator may reorder songs.");
             var songs = Find("rr_jamsuggestion", new[] { "rr_playorder", "rr_isremoved" }, "rr_jamid", jam)
                 .Where(x => !x.GetAttributeValue<bool>("rr_isremoved"))
                 .OrderBy(x => x.GetAttributeValue<int>("rr_playorder")).ThenBy(x => x.Id).ToList();
             var index = songs.FindIndex(x => x.Id == suggestionId);
-            var other = index + (direction == "up" ? -1 : 1);
-            if (index < 0 || other < 0 || other >= songs.Count) return new { moved = false };
-            var item = songs[index]; songs[index] = songs[other]; songs[other] = item;
+            if (input.ContainsKey("targetSuggestionId"))
+            {
+                var targetId = Id("targetSuggestionId");
+                var position = Text("position", 6);
+                if (position != "before" && position != "after") throw new InvalidPluginExecutionException("Invalid position.");
+                object raw;
+                var expected = input.TryGetValue("expectedOrder", out raw) && !(raw is string) ? raw as IEnumerable : null;
+                var ids = new List<Guid>();
+                if (expected == null) throw new InvalidPluginExecutionException("Refresh the set list before reordering.");
+                foreach (var value in expected)
+                {
+                    Guid id;
+                    if (!(value is string) || !Guid.TryParse((string)value, out id) || id == Guid.Empty)
+                        throw new InvalidPluginExecutionException("Refresh the set list before reordering.");
+                    ids.Add(id);
+                }
+                if (!ids.SequenceEqual(songs.Select(x => x.Id))) throw new InvalidPluginExecutionException("Set list changed. Refresh and try again.");
+                if (index < 0 || !songs.Any(x => x.Id == targetId)) throw new InvalidPluginExecutionException("The song is not in this set list.");
+                if (suggestionId == targetId) return new { moved = false };
+                var item = songs[index]; songs.RemoveAt(index);
+                var targetIndex = songs.FindIndex(x => x.Id == targetId);
+                songs.Insert(targetIndex + (position == "after" ? 1 : 0), item);
+            }
+            else
+            {
+                var direction = Text("direction", 4);
+                if (direction != "up" && direction != "down") throw new InvalidPluginExecutionException("Invalid direction.");
+                var other = index + (direction == "up" ? -1 : 1);
+                if (index < 0 || other < 0 || other >= songs.Count) return new { moved = false };
+                var item = songs[index]; songs[index] = songs[other]; songs[other] = item;
+            }
             for (var i = 0; i < songs.Count; i++)
                 service.Update(new Entity("rr_jamsuggestion", songs[i].Id) { ["rr_playorder"] = i + 1 });
             return new { moved = true };
@@ -727,11 +1119,11 @@ namespace JamOrganizer.Plugins
                 participant.GetAttributeValue<EntityReference>("rr_contactid")?.Id == contact;
             if (!GlobalAdmin() && !selfRemoval)
                 throw new InvalidPluginExecutionException("Only a Random Rockers administrator can assign jam administrators.");
-            if (isAdmin && ParticipationStatus(participant) != "Going")
+            if (isAdmin && !ConfirmedAttendance(participant, jam))
                 throw new InvalidPluginExecutionException("Jam administrators must be Going.");
             if (!isAdmin && participant.GetAttributeValue<bool>("rr_isjamadmin") &&
                 !Find("rr_jamparticipant", new[] { "rr_isjamadmin", "rr_participationstatus" }, "rr_jamid", jam)
-                    .Any(item => item.Id != participantId && item.GetAttributeValue<bool>("rr_isjamadmin") && ParticipationStatus(item) == "Going"))
+                    .Any(item => item.Id != participantId && item.GetAttributeValue<bool>("rr_isjamadmin") && ConfirmedAttendance(item, jam)))
                 throw new InvalidPluginExecutionException("Assign another Going jam administrator before removing this role.");
             service.Update(new Entity("rr_jamparticipant", participantId) { ["rr_isjamadmin"] = isAdmin });
             return new { updated = true };
@@ -757,16 +1149,22 @@ namespace JamOrganizer.Plugins
         {
             var id = Id("jamId");
             var jam = LockJam(id); RequireAdmin(id);
+            var rename = input.ContainsKey("name");
+            var name = rename ? Text("name", 200) : null;
+            if (rename && !input.ContainsKey("expectedName")) throw new InvalidPluginExecutionException("expectedName is required.");
             var planned = Timestamp("plannedStart");
             var expectedText = Text("expectedPlannedStart", 60, false);
             DateTime? expected = string.IsNullOrEmpty(expectedText) ? (DateTime?)null : Timestamp("expectedPlannedStart");
             var existing = jam.GetAttributeValue<DateTime?>("rr_plannedstart");
             if ((existing.HasValue ? Utc(existing.Value) : (DateTime?)null) != expected ||
-                (jam.GetAttributeValue<string>("rr_description") ?? "") != RawText("expectedDescription", 4000))
+                (jam.GetAttributeValue<string>("rr_description") ?? "") != RawText("expectedDescription", 4000) ||
+                (rename && (jam.GetAttributeValue<string>("rr_name") ?? "") != RawText("expectedName", 200)))
                 throw new InvalidPluginExecutionException("Jam details changed. Refresh the page before saving.");
-            service.Update(new Entity("rr_jam", id) {
+            var update = new Entity("rr_jam", id) {
                 ["rr_plannedstart"] = planned, ["rr_description"] = RawText("description", 4000)
-            });
+            };
+            if (rename) update["rr_name"] = name;
+            service.Update(update);
             return new { updated = true };
         }
         private object CancelJam()
@@ -780,6 +1178,41 @@ namespace JamOrganizer.Plugins
                 throw new InvalidPluginExecutionException("End the current song before cancelling the jam.");
             service.Update(new Entity("rr_jam", id) { ["rr_jamstatus"] = "Cancelled" });
             return new { cancelled = true };
+        }
+        private object DeleteJam()
+        {
+            if (!GlobalAdmin()) throw new InvalidPluginExecutionException("Only a Random Rockers administrator can delete a jam.");
+            var jamId = Id("jamId");
+            LockJam(jamId);
+            var plays = Find("rr_jamplay", new[] { "rr_endedat" }, "rr_jamid", jamId);
+            if (plays.Any(play => play.GetAttributeValue<DateTime?>("rr_endedat") == null))
+                throw new InvalidPluginExecutionException("Stop the current song before deleting the jam.");
+            foreach (var message in Find("rr_jammessage", new[] { "rr_name" }, "rr_jamid", jamId))
+                service.Delete(message.LogicalName, message.Id);
+            foreach (var link in Find("rr_jamlink", new[] { "rr_name" }, "rr_jamid", jamId))
+                service.Delete(link.LogicalName, link.Id);
+            foreach (var play in plays)
+            {
+                foreach (var player in Find("rr_jamplayplayer", new[] { "rr_name" }, "rr_playid", play.Id))
+                    service.Delete(player.LogicalName, player.Id);
+                service.Delete(play.LogicalName, play.Id);
+            }
+            foreach (var suggestion in Find("rr_jamsuggestion", new[] { "rr_name" }, "rr_jamid", jamId))
+            {
+                foreach (var slot in Find("rr_jamslot", new[] { "rr_selectedvolunteerid" }, "rr_suggestionid", suggestion.Id))
+                {
+                    if (slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid") != null)
+                        service.Update(new Entity("rr_jamslot", slot.Id) { ["rr_selectedvolunteerid"] = null });
+                    foreach (var volunteer in Find("rr_jamvolunteer", new[] { "rr_name" }, "rr_slotid", slot.Id))
+                        service.Delete(volunteer.LogicalName, volunteer.Id);
+                    service.Delete(slot.LogicalName, slot.Id);
+                }
+                service.Delete(suggestion.LogicalName, suggestion.Id);
+            }
+            foreach (var participant in Find("rr_jamparticipant", new[] { "rr_name" }, "rr_jamid", jamId))
+                service.Delete(participant.LogicalName, participant.Id);
+            service.Delete("rr_jam", jamId);
+            return new { deleted = true };
         }
         private object StartJam()
         {
@@ -797,7 +1230,7 @@ namespace JamOrganizer.Plugins
         {
             var jamId = Id("jamId"); var jam = LockJam(jamId); RequireAdmin(jamId);
             var status = jam.GetAttributeValue<string>("rr_jamstatus");
-            if (status == "Ended") return new { ended = true };
+            if (status == "Ended") { MarkParticipantsWent(jamId); return new { ended = true }; }
             if (status == "Cancelled") throw new InvalidPluginExecutionException("A cancelled jam cannot be ended.");
             if (jam.GetAttributeValue<DateTime?>("rr_startedat") == null)
                 throw new InvalidPluginExecutionException("Start the jam first.");
@@ -805,7 +1238,68 @@ namespace JamOrganizer.Plugins
                 .Any(play => play.GetAttributeValue<DateTime?>("rr_endedat") == null))
                 throw new InvalidPluginExecutionException("Stop the current song before ending the jam.");
             service.Update(new Entity("rr_jam", jamId) { ["rr_jamstatus"] = "Ended" });
+            MarkParticipantsWent(jamId);
             return new { ended = true };
+        }
+        private void MarkParticipantsWent(Guid jam)
+        {
+            foreach (var participant in Find("rr_jamparticipant", new[] { "rr_participationstatus" }, "rr_jamid", jam)
+                .Where(item => ParticipationStatus(item) == "Going"))
+                service.Update(new Entity("rr_jamparticipant", participant.Id) { ["rr_participationstatus"] = "Went" });
+        }
+        private object CloneSong()
+        {
+            var suggestionId = Id("suggestionId");
+            var suggestion = Get("rr_jamsuggestion", suggestionId, "rr_jamid");
+            var jamId = Related(suggestion, "rr_jamid"); var jam = LockJam(jamId); RequireAdmin(jamId);
+            if (jam.GetAttributeValue<DateTime?>("rr_startedat") == null ||
+                new[] { "Cancelled", "Ended" }.Contains(jam.GetAttributeValue<string>("rr_jamstatus")))
+                throw new InvalidPluginExecutionException("The jam must be running to clone a song.");
+            suggestion = Get("rr_jamsuggestion", suggestionId, "rr_name", "rr_songid", "rr_notes", "rr_isremoved");
+            if (suggestion.GetAttributeValue<bool>("rr_isremoved"))
+                throw new InvalidPluginExecutionException("Restore the song before cloning it.");
+            var plays = Find("rr_jamplay", new[] { "rr_endedat" }, "rr_suggestionid", suggestionId);
+            if (plays.Any(play => play.GetAttributeValue<DateTime?>("rr_endedat") == null))
+                throw new InvalidPluginExecutionException("Stop the song before cloning it.");
+            if (!plays.Any()) throw new InvalidPluginExecutionException("This song has not been played.");
+            var slots = Find("rr_jamslot", new[] { "rr_name", "rr_role", "rr_selectedvolunteerid" }, "rr_suggestionid", suggestionId);
+            var volunteersBySlot = slots.ToDictionary(slot => slot.Id, slot =>
+                Find("rr_jamvolunteer", new[] { "rr_name", "rr_playername", "rr_contactid" }, "rr_slotid", slot.Id));
+            foreach (var slot in slots)
+            {
+                var selected = slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid");
+                if (selected != null && !volunteersBySlot[slot.Id].Any(volunteer => volunteer.Id == selected.Id))
+                    throw new InvalidPluginExecutionException("A selected volunteer is missing from this role.");
+                foreach (var volunteer in volunteersBySlot[slot.Id]) Related(volunteer, "rr_contactid");
+            }
+            var songs = Find("rr_jamsuggestion", new[] { "rr_playorder" }, "rr_jamid", jamId);
+            var cloneId = service.Create(new Entity("rr_jamsuggestion") {
+                ["rr_name"] = suggestion.GetAttributeValue<string>("rr_name"), ["rr_jamid"] = Ref("rr_jam", jamId),
+                ["rr_songid"] = Ref("rr_jamsong", Related(suggestion, "rr_songid")), ["rr_proposedbyid"] = Ref("contact", contact),
+                ["rr_playorder"] = songs.Max(song => song.GetAttributeValue<int>("rr_playorder")) + 1,
+                ["rr_notes"] = suggestion.GetAttributeValue<string>("rr_notes")
+            });
+            foreach (var slot in slots)
+            {
+                var cloneSlot = service.Create(new Entity("rr_jamslot") {
+                    ["rr_name"] = slot.GetAttributeValue<string>("rr_name"), ["rr_role"] = slot.GetAttributeValue<string>("rr_role"),
+                    ["rr_suggestionid"] = Ref("rr_jamsuggestion", cloneId)
+                });
+                var selected = slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid");
+                Guid? cloneSelected = null;
+                foreach (var volunteer in volunteersBySlot[slot.Id])
+                {
+                    var cloneVolunteer = service.Create(new Entity("rr_jamvolunteer") {
+                        ["rr_name"] = volunteer.GetAttributeValue<string>("rr_name"), ["rr_playername"] = volunteer.GetAttributeValue<string>("rr_playername"),
+                        ["rr_contactid"] = Ref("contact", Related(volunteer, "rr_contactid")), ["rr_slotid"] = Ref("rr_jamslot", cloneSlot)
+                    });
+                    if (selected != null && selected.Id == volunteer.Id) cloneSelected = cloneVolunteer;
+                }
+                if (selected != null && cloneSelected == null) throw new InvalidPluginExecutionException("A selected volunteer is missing from this role.");
+                if (cloneSelected != null)
+                    service.Update(new Entity("rr_jamslot", cloneSlot) { ["rr_selectedvolunteerid"] = Ref("rr_jamvolunteer", cloneSelected.Value) });
+            }
+            return new { id = cloneId };
         }
         private object StartSong()
         {
@@ -820,13 +1314,12 @@ namespace JamOrganizer.Plugins
             if (suggestion.GetAttributeValue<bool>("rr_isremoved"))
                 throw new InvalidPluginExecutionException("Restore the song before starting it.");
             if (jam.GetAttributeValue<DateTime?>("rr_startedat") == null) throw new InvalidPluginExecutionException("Start the jam first.");
-            if (Find("rr_jamplay", new[] { "rr_endedat" }, "rr_jamid", jamId).Any(x => x.GetAttributeValue<DateTime?>("rr_endedat") == null))
+            var plays = Find("rr_jamplay", new[] { "rr_startedat", "rr_endedat", "rr_suggestionid" }, "rr_jamid", jamId);
+            if (plays.Any(x => x.GetAttributeValue<DateTime?>("rr_endedat") == null))
                 throw new InvalidPluginExecutionException("End the current song first.");
+            if (plays.Any(play => play.GetAttributeValue<EntityReference>("rr_suggestionid")?.Id == suggestionId))
+                throw new InvalidPluginExecutionException("Use Replay song before playing this song again.");
             var now = DateTime.UtcNow;
-            var play = service.Create(new Entity("rr_jamplay") {
-                ["rr_name"] = suggestion.GetAttributeValue<string>("rr_name"), ["rr_jamid"] = Ref("rr_jam", jamId),
-                ["rr_suggestionid"] = Ref("rr_jamsuggestion", suggestionId), ["rr_startedat"] = now
-            });
             var players = new HashSet<Guid>();
             foreach (var slot in Find("rr_jamslot", new[] { "rr_selectedvolunteerid" }, "rr_suggestionid", suggestionId))
             {
@@ -834,10 +1327,39 @@ namespace JamOrganizer.Plugins
                 if (selected == null) continue;
                 var volunteer = Get("rr_jamvolunteer", selected.Id, "rr_contactid");
                 var player = Related(volunteer, "rr_contactid");
-                if (!IsGoing(jamId, player))
+                if (!IsConfirmedParticipant(jamId, player))
                     throw new InvalidPluginExecutionException("Only players marked Going can perform a song.");
                 players.Add(player);
             }
+            var previous = plays.Where(item => item.GetAttributeValue<DateTime?>("rr_startedat") != null &&
+                    Utc(item.GetAttributeValue<DateTime>("rr_startedat")) <= now)
+                .OrderByDescending(item => Utc(item.GetAttributeValue<DateTime>("rr_startedat")))
+                .ThenBy(item => item.Id).FirstOrDefault();
+            if (previous != null && Utc(previous.GetAttributeValue<DateTime>("rr_endedat")) > now)
+            {
+                var minutes = Math.Round((decimal)(now - Utc(previous.GetAttributeValue<DateTime>("rr_startedat"))).TotalMinutes, 2, MidpointRounding.AwayFromZero);
+                if (minutes > 1440) throw new InvalidPluginExecutionException("Invalid previous song duration; ask an administrator to correct the timestamps.");
+                service.Update(new Entity("rr_jamplay", previous.Id) {
+                    ["rr_endedat"] = now, ["rr_durationmins"] = minutes, ["rr_durationadjusted"] = true
+                });
+            }
+            var songs = Find("rr_jamsuggestion", new[] { "rr_playorder", "rr_isremoved" }, "rr_jamid", jamId)
+                .Where(item => !item.GetAttributeValue<bool>("rr_isremoved"))
+                .OrderBy(item => item.GetAttributeValue<int>("rr_playorder")).ThenBy(item => item.Id).ToList();
+            var played = new HashSet<Guid>(plays.Select(item => item.GetAttributeValue<EntityReference>("rr_suggestionid"))
+                .Where(reference => reference != null).Select(reference => reference.Id));
+            var firstUnplayed = songs.FindIndex(item => !played.Contains(item.Id));
+            var songIndex = songs.FindIndex(item => item.Id == suggestionId);
+            if (firstUnplayed >= 0 && songIndex > firstUnplayed)
+            {
+                var moved = songs[songIndex]; songs.RemoveAt(songIndex); songs.Insert(firstUnplayed, moved);
+                for (var i = 0; i < songs.Count; i++)
+                    service.Update(new Entity("rr_jamsuggestion", songs[i].Id) { ["rr_playorder"] = i + 1 });
+            }
+            var play = service.Create(new Entity("rr_jamplay") {
+                ["rr_name"] = suggestion.GetAttributeValue<string>("rr_name"), ["rr_jamid"] = Ref("rr_jam", jamId),
+                ["rr_suggestionid"] = Ref("rr_jamsuggestion", suggestionId), ["rr_startedat"] = now
+            });
             foreach (var player in players)
             {
                 var name = PlayerName(player);
@@ -861,6 +1383,8 @@ namespace JamOrganizer.Plugins
             if (minutes < 0 || minutes > 1440) throw new InvalidPluginExecutionException("Invalid song duration; ask an administrator to correct the timestamps.");
             var suggestion = Get("rr_jamsuggestion", Related(play, "rr_suggestionid"), "rr_songid");
             var song = Related(suggestion, "rr_songid");
+            LockSong(song);
+            var songRoles = Find("rr_jamsongrole", new[] { "rr_name", "rr_role" }, "rr_songid", song);
             foreach (var slot in Find("rr_jamslot", new[] { "rr_role", "rr_selectedvolunteerid" }, "rr_suggestionid", Related(play, "rr_suggestionid")))
             {
                 var volunteerRef = slot.GetAttributeValue<EntityReference>("rr_selectedvolunteerid");
@@ -869,7 +1393,10 @@ namespace JamOrganizer.Plugins
                 var player = Related(volunteer, "rr_contactid");
                 var role = slot.GetAttributeValue<string>("rr_role");
                 if (string.IsNullOrWhiteSpace(role)) continue;
-                var songRole = EnsureSongRole(song, role);
+                var matching = songRoles.Where(item => string.Equals(item.GetAttributeValue<string>("rr_role") ?? item.GetAttributeValue<string>("rr_name"), role, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (matching.Count > 1) throw new InvalidPluginExecutionException("Duplicate song roles require administrator attention.");
+                if (matching.Count == 0) continue;
+                var songRole = matching[0].Id;
                 if (Find("rr_jamknowledge", new[] { "rr_name" }, "rr_contactid", player, "rr_songroleid", songRole).Count == 0)
                     service.Create(new Entity("rr_jamknowledge") {
                         ["rr_name"] = PlayerName(player), ["rr_contactid"] = Ref("contact", player),

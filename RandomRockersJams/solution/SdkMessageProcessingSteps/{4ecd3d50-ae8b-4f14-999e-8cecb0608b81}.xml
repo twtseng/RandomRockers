@@ -5,6 +5,7 @@
   <PluginTypeId>e23771c6-f3fc-f111-a2ce-70a8a5b12686</PluginTypeId>
   <PrimaryEntity>rr_jamcommand</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>
+  <Configuration>9c4658c0-6f3d-4d2d-99a6-956a6ad95cb8;952c4ff1-d080-4fe8-ae49-fe13afc390ba</Configuration>
   <FilteringAttributes></FilteringAttributes>
   <ImpersonatingUserIdName></ImpersonatingUserIdName>
   <InvocationSource>1</InvocationSource>

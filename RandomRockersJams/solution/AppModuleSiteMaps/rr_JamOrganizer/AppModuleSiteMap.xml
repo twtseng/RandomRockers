@@ -15,12 +15,18 @@
           <Title LCID="1033" Title="Jams" />
         </Titles>
         <SubArea Id="jams" Entity="rr_jam" />
-        <SubArea Id="participants" Entity="rr_jamparticipant" />
         <SubArea Id="suggestions" Entity="rr_jamsuggestion" />
         <SubArea Id="slots" Entity="rr_jamslot" />
         <SubArea Id="volunteers" Entity="rr_jamvolunteer" />
         <SubArea Id="plays" Entity="rr_jamplay" />
         <SubArea Id="playplayers" Entity="rr_jamplayplayer" />
+      </Group>
+      <Group Id="jam_people">
+        <Titles>
+          <Title LCID="1033" Title="Participants" />
+        </Titles>
+        <SubArea Id="participants" Entity="rr_jamparticipant" />
+        <SubArea Id="contacts" Entity="contact" />
       </Group>
       <Group Id="jam_library">
         <Titles>

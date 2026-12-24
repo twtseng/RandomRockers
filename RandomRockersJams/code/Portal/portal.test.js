@@ -43,7 +43,7 @@ test('waits for document and portal runtime before loading data', async () => {
     })
   };
   await new Promise(resolve => setTimeout(resolve, 200));
-  assert.equal(requests, 11);
+  assert.equal(requests, 13);
   assert.equal(elements['jam-message'].textContent, 'Page status: Ready.');
 });
 
@@ -115,6 +115,15 @@ test('site navigation keeps Jam links and hides the legacy menu items', () => {
   assert.equal(inserted[0].children[0].href, '/all-songs/');
 });
 
+test('profile role template avoids unsupported loop else and escapes role names', () => {
+  const template = fs.readFileSync(path.join(__dirname, 'profile-roles.liquid'), 'utf8');
+  const loop = template.match(/{%\s*for role in user\.roles\s*%}([\s\S]*?){%\s*endfor\s*%}/);
+  assert.ok(loop);
+  assert.doesNotMatch(loop[1], /{%\s*else\s*%}/);
+  assert.match(loop[1], /{{\s*role\s*\|\s*escape\s*}}/);
+  assert.match(template, /{%\s*if user\.roles\.size == 0\s*%}[\s\S]*?None[\s\S]*?{%\s*endif\s*%}/);
+});
+
 test('site header puts navigation beside the logo and retains an accessible home link', () => {
   const html = fs.readFileSync(path.join(__dirname, 'portal.html'), 'utf8');
   const script = [...html.matchAll(/<script>\s*([\s\S]*?)\s*<\/script>/g)][2][1];
@@ -179,7 +188,7 @@ test('follows fresh-read pagination through the server logic', async () => {
   };
   vm.runInNewContext(script, context);
   await new Promise(resolve => setTimeout(resolve, 30));
-  assert.equal(urls.length, 12);
+  assert.equal(urls.length, 14);
   assert.ok(urls.some(url => url.includes('&cursor=%3Ccookie%26next%3E')));
   assert.equal(elements['jam-message'].textContent, 'Page status: Ready.');
 });
@@ -273,7 +282,7 @@ for (const canReadSelf of [true, false]) {
     const fields = inputs.filter(input => input.type !== 'checkbox');
     fields[0].value = 'Test jam';
     fields[1].value = '2026-12-23T18:00';
-    buttons.find(button => button.textContent === 'Create jam').click();
+    buttons.find(button => button.textContent === 'Save').click();
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.match(statuses[0].textContent, canReadSelf
       ? /signed-in contact is readable/
@@ -293,13 +302,15 @@ test('existing portal Web API settings stay intact without exposing conversation
     rr_jamplayplayers: 'rr_jamplayplayer'
   };
   const queries = [...html.matchAll(/'(rr_\w+)\?\$select=([^']+)'/g)];
-  assert.equal(queries.length, Object.keys(tables).length + 1);
+  assert.equal(queries.length, Object.keys(tables).length + 3);
   for (const [, set, selection] of queries) {
-    if (set === 'rr_jammessages') continue;
+    if (set === 'rr_jammessages' || set === 'rr_jamsonglinks' || set === 'rr_jamlinks') continue;
     const table = tables[set];
     assert.ok(table && settings[table], `Missing settings for ${set}`);
     for (const column of selection.split(',')) {
       if (set === 'rr_jamsuggestions' && column === 'rr_notes') continue;
+      if (set === 'rr_jamsongs' && column === 'rr_rolerules') continue;
+      if (column === 'createdon' || column === 'rr_contactmodifiedon') continue;
       const logical = column.replace(/^_(.+)_value$/, '$1');
       assert.ok(settings[table].includes(logical), `${table}.${logical} is not enabled`);
       assert.ok(settings[table].includes(column), `${table}.${column} is not enabled`);
@@ -308,5 +319,7 @@ test('existing portal Web API settings stay intact without exposing conversation
   assert.ok(settings.rr_jamcommand.includes('rr_jamcommandid'));
   assert.ok(settings.rr_jamcommand.includes('rr_result'));
   assert.equal(settings.rr_jammessage, undefined);
+  assert.equal(settings.rr_jamsonglink, undefined);
   assert.ok(!settings.rr_jamsuggestion.includes('rr_notes'));
+  assert.ok(!settings.rr_jamsong.includes('rr_rolerules'));
 });

@@ -1,5 +1,5 @@
 <powerpagecomponent powerpagecomponentid="ea6a245b-d472-48cb-96d4-6b8a925f7c88">
-  <content>{"value":"rr_jamsuggestionid,rr_name,rr_playorder,rr_jamid,rr_songid,rr_proposedbyid,_rr_jamid_value,_rr_songid_value"}</content>
+  <content>{"value":"rr_jamsuggestionid,rr_name,rr_playorder,rr_jamid,rr_songid,rr_proposedbyid,_rr_jamid_value,_rr_songid_value,rr_isremoved,rr_removalreason"}</content>
   <iscustomizable>1</iscustomizable>
   <name>Webapi/rr_jamsuggestion/fields</name>
   <powerpagecomponenttype>9</powerpagecomponenttype>

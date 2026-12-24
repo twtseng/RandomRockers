@@ -87,11 +87,14 @@
       <RootComponent type="1" schemaName="rr_jam" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamcommand" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamknowledge" behavior="0" />
+      <RootComponent type="1" schemaName="rr_jamlink" behavior="0" />
+      <RootComponent type="1" schemaName="rr_jammessage" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamparticipant" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamplay" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamplayplayer" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamslot" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamsong" behavior="0" />
+      <RootComponent type="1" schemaName="rr_jamsonglink" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamsongrole" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamsuggestion" behavior="0" />
       <RootComponent type="1" schemaName="rr_jamvolunteer" behavior="0" />
@@ -134,6 +137,10 @@
           <package appName="Power Pages Core Package" version="1.1.2610.280">PowerPages_Core (1.1.2610.280)</package>
         </Required>
         <Dependent type="1" schemaName="powerpagesusermapping" displayName="PowerPagesUserMapping" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="1" schemaName="rr_wardencommand" displayName="Warden Chess Command" solution="Active" />
+        <Dependent type="1" schemaName="contact" displayName="Contact" />
       </MissingDependency>
       <MissingDependency>
         <Required type="10" schemaName="adx_contact_externalidentity" displayName="adx_contact_externalidentity" parentSchemaName="contact" parentDisplayName="Contact" solution="PowerPages_RuntimeCore (1.0.2609.1)">
@@ -236,6 +243,12 @@
           <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
         </Required>
         <Dependent type="80" schemaName="rr_JamOrganizer" displayName="Jam Organizer" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="66" schemaName="Microsoft.PowerApps.PowerAppsOneGrid" displayName="Microsoft.PowerApps.PowerAppsOneGrid" solution="BaseCustomControlsCore (9.0.2611.2006)">
+          <package appName="Base Custom Controls" version="9.0.2611.2006">BaseCustomControlsCore (9.0.2611.2006)</package>
+        </Required>
+        <Dependent type="68" id="{a7c3fdc3-c3d7-405a-9ea5-048230186a06}" />
       </MissingDependency>
       <MissingDependency>
         <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
